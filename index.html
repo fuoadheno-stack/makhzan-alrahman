@@ -806,7 +806,7 @@
             <label class="field-label" for="filterCategory">تصفية حسب القسم</label>
             <select id="filterCategory" onchange="renderItems()"></select>
           </div>
-          <div>
+          <div id="supplierFilterBox">
             <label class="field-label" for="filterSupplier">تصفية حسب المورد</label>
             <select id="filterSupplier" onchange="renderItems()"></select>
           </div>
@@ -1328,6 +1328,7 @@
       const roleBadge = document.getElementById("roleBadge");
       const editorControls = document.getElementById("editorControls");
       const customerCartBar = document.getElementById("customerCartBar");
+      const supplierFilterBox = document.getElementById("supplierFilterBox");
 
       if (!currentSession) {
         document.body.classList.remove("editor-theme");
@@ -1346,10 +1347,13 @@
         roleBadge.textContent = "محرر";
         editorControls.classList.remove("hidden");
         customerCartBar.classList.add("hidden");
+        supplierFilterBox.classList.remove("hidden");
       } else {
         roleBadge.textContent = currentSession.name || "زبون";
         editorControls.classList.add("hidden");
         customerCartBar.classList.remove("hidden");
+        supplierFilterBox.classList.add("hidden");
+        document.getElementById("filterSupplier").value = "";
         closeItemForm();
       }
 

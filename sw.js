@@ -1,4 +1,4 @@
-const CACHE_NAME = "makhzan-alrahman-v9";
+const CACHE_NAME = "makhzan-alrahman-v10";
 const ASSETS = [
   "/makhzan-alrahman/",
   "/makhzan-alrahman/index.html",
