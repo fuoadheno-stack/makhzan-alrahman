@@ -699,6 +699,7 @@
             <button type="button" class="outline" onclick="exportBackup(); closeTopActionDrawer();">تصدير نسخة</button>
             <button type="button" class="outline" onclick="triggerImportBackup(); closeTopActionDrawer();">استيراد نسخة</button>
             <button type="button" class="outline" onclick="openCustomersModal(); closeTopActionDrawer();">إدارة الزبائن والرموز (<span id="drawerCustomersCount">0</span>)</button>
+            <button type="button" class="outline" onclick="openCodeRequestsModal(); closeTopActionDrawer();">طلبات الرموز (<span id="drawerCodeRequestsCount">0</span>)</button>
             <button type="button" class="outline" onclick="openOrdersModal(); closeTopActionDrawer();">طلبات الزبائن (<span id="drawerOrdersCount">0</span>)</button>
             <div style="padding:8px;background:var(--navy-input);border:1px solid var(--border);border-radius:8px;">
               <label class="field-label" for="editorWhatsappInput">رقم الواتساب للتواصل والطلبات</label>
@@ -878,6 +879,16 @@
     </div>
   </div>
 
+  <div id="codeRequestsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">طلبات رموز الدخول</h3>
+        <button type="button" class="outline small-btn" onclick="closeModal('codeRequestsModal')">إغلاق</button>
+      </div>
+      <div id="codeRequestsList"></div>
+    </div>
+  </div>
+
   <div id="ordersModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -940,7 +951,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2.2";
+    const APP_VERSION = "2.3";
     const APP_UPDATED_AT = "2027-01-01";
     const EDITOR_CODE = "fuoad070";
     const EDITOR_SHORT_CODE = "F070";
@@ -952,6 +963,7 @@
       units: "makhzan_units_v1",
       customers: "makhzan_customers_v1",
       orders: "makhzan_orders_v1",
+      codeRequests: "makhzan_code_requests_v1",
       session: "makhzan_session_v1",
       sheetUrl: "makhzan_sheet_url_v1"
     };
@@ -962,6 +974,7 @@
     let units = [];
     let customers = [];
     let orders = [];
+    let codeRequests = [];
     let cart = [];
     let currentSession = null;
     let sheetUrl = "";
@@ -1012,6 +1025,7 @@
         units = JSON.parse(localStorage.getItem(STORAGE_KEYS.units) || '["قطعة"]');
         customers = JSON.parse(localStorage.getItem(STORAGE_KEYS.customers) || "[]");
         orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]");
+        codeRequests = JSON.parse(localStorage.getItem(STORAGE_KEYS.codeRequests) || "[]");
         sheetUrl = localStorage.getItem(STORAGE_KEYS.sheetUrl) || "";
 
         // حفظ جلسة الزبون تلقائياً، بينما جلسة المحرر مؤقتة
@@ -1029,6 +1043,7 @@
         units = ["قطعة"];
         customers = [];
         orders = [];
+        codeRequests = [];
         sheetUrl = "";
         currentSession = null;
       }
@@ -1052,6 +1067,7 @@
       localStorage.setItem(STORAGE_KEYS.units, JSON.stringify(units));
       localStorage.setItem(STORAGE_KEYS.customers, JSON.stringify(customers));
       localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
+      localStorage.setItem(STORAGE_KEYS.codeRequests, JSON.stringify(codeRequests));
     }
 
     function setSyncStatus(state, text) {
@@ -1104,7 +1120,8 @@
             suppliers,
             units,
             customers,
-            orders
+            orders,
+            codeRequests
           })
         });
         setSyncStatus("online", "متزامن مع Google Sheets");
@@ -1134,10 +1151,14 @@
           if (Array.isArray(data.units) && data.units.length) units = data.units;
           if (Array.isArray(data.customers)) customers = data.customers;
           if (Array.isArray(data.orders)) orders = data.orders;
+          if (Array.isArray(data.codeRequests)) codeRequests = data.codeRequests;
           saveAllLocal();
           refreshSelectors();
           renderItems();
           updateBadges();
+          if (document.getElementById("codeRequestsModal")?.classList.contains("open")) {
+            renderCodeRequestsList();
+          }
         }
         setSyncStatus("online", "متزامن مع Google Sheets");
       } catch (err) {
@@ -1219,6 +1240,16 @@
       if (statusLine) {
         statusLine.textContent = "تم فتح واتساب لإرسال طلب الرمز إلى المحرر...";
       }
+
+      const normalizedPhone = normalizePhoneNumber(phoneVal);
+      codeRequests.unshift({
+        id: "req_" + Date.now(),
+        name: nameVal,
+        phone: normalizedPhone || phoneVal,
+        createdAt: new Date().toLocaleString("ar"),
+        status: "بانتظار"
+      });
+      saveAndSync("newCodeRequest");
 
       const editorWhatsapp = getActiveWhatsappNumber();
       const msg = encodeURIComponent(
@@ -1331,8 +1362,10 @@
     function updateBadges() {
       const dCust = document.getElementById("drawerCustomersCount");
       const dOrd = document.getElementById("drawerOrdersCount");
+      const dCodeReq = document.getElementById("drawerCodeRequestsCount");
       if (dCust) dCust.textContent = String(customers.length);
       if (dOrd) dOrd.textContent = String(orders.length);
+      if (dCodeReq) dCodeReq.textContent = String(codeRequests.filter(r => r.status !== "تمت المعالجة").length);
     }
 
     function refreshSelectors() {
@@ -1857,6 +1890,49 @@
       openModal("customersModal");
     }
 
+    function openCodeRequestsModal() {
+      renderCodeRequestsList();
+      openModal("codeRequestsModal");
+    }
+
+    function renderCodeRequestsList() {
+      const box = document.getElementById("codeRequestsList");
+      if (!box) return;
+      const pending = codeRequests.filter(r => r.status !== "تمت المعالجة");
+      if (!pending.length) {
+        box.innerHTML = `<p class="muted">لا توجد طلبات رموز جديدة.</p>`;
+        return;
+      }
+      box.innerHTML = pending.map(r => `
+        <div class="list-row">
+          <div><strong>${escapeHtml(r.name)}</strong></div>
+          <div class="muted" dir="ltr">${escapeHtml(r.phone)}</div>
+          <div class="muted">${escapeHtml(r.createdAt)}</div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button type="button" class="navy small-btn" onclick="prepareCustomerFromRequest('${escapeHtml(r.id)}')">إضافة الزبون وإرسال الرمز</button>
+            <button type="button" class="danger small-btn" onclick="deleteCodeRequest('${escapeHtml(r.id)}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function prepareCustomerFromRequest(id) {
+      const request = codeRequests.find(r => r.id === id);
+      if (!request) return;
+      closeModal("codeRequestsModal");
+      openCustomersModal();
+      document.getElementById("newCustomerName").value = request.name || "";
+      document.getElementById("newCustomerPhone").value = request.phone || "";
+      generateEditorCustomerCode();
+    }
+
+    function deleteCodeRequest(id) {
+      codeRequests = codeRequests.filter(r => r.id !== id);
+      saveAndSync("deleteCodeRequest");
+      renderCodeRequestsList();
+      updateBadges();
+    }
+
     function addCustomer() {
       const name = (document.getElementById("newCustomerName").value || "").trim();
       const phone = (document.getElementById("newCustomerPhone").value || "").trim();
@@ -1872,6 +1948,13 @@
         id: "cust_" + Date.now(),
         name, phone, code, tier
       });
+
+      const normalizedPhone = normalizePhoneNumber(phone);
+      codeRequests = codeRequests.map(r =>
+        normalizePhoneNumber(r.phone) === normalizedPhone
+          ? { ...r, status: "تمت المعالجة" }
+          : r
+      );
 
       document.getElementById("newCustomerName").value = "";
       document.getElementById("newCustomerPhone").value = "";
@@ -1931,7 +2014,7 @@
         app: "makhzan-alrahman",
         version: APP_VERSION,
         exportedAt: new Date().toISOString(),
-        items, categories, suppliers, units, customers, orders
+        items, categories, suppliers, units, customers, orders, codeRequests
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -1960,6 +2043,7 @@
           if (Array.isArray(data.units) && data.units.length) units = data.units;
           if (Array.isArray(data.customers)) customers = data.customers;
           if (Array.isArray(data.orders)) orders = data.orders;
+          if (Array.isArray(data.codeRequests)) codeRequests = data.codeRequests;
           saveAndSync("importBackup");
           refreshSelectors();
           renderItems();
@@ -1985,6 +2069,11 @@
     } else {
       setSyncStatus("offline", "بدون نت (محفوظ محلياً)");
     }
+    setInterval(() => {
+      if (navigator.onLine && sheetUrl && currentSession && currentSession.role === "editor") {
+        syncFromCloud();
+      }
+    }, 30000);
   </script>
 </body>
 </html>
