@@ -52,6 +52,292 @@
       background: linear-gradient(180deg, #071426 0%, #10213a 100%);
     }
 
+    body.customer-theme {
+      --navy-dark: #f3f6f2;
+      --navy-mid: #166b52;
+      --navy-card: #ffffff;
+      --navy-input: #f7f9f7;
+      --accent: #17805f;
+      --accent-dark: #106449;
+      --text: #172b24;
+      --muted: #64746d;
+      --border: #e1e9e4;
+      --success: #16835d;
+      --danger: #b94a48;
+      background: #f3f6f2;
+      color: #172b24;
+    }
+
+    .customer-theme .app-header {
+      background: linear-gradient(120deg, #103d32, #17634e);
+      border-bottom: 0;
+      box-shadow: 0 6px 24px rgba(16, 61, 50, 0.16);
+    }
+
+    .customer-theme .brand-sub {
+      color: #d7eee2;
+    }
+
+    .customer-theme .brand-logo {
+      border-color: #d5bd71;
+    }
+
+    .customer-theme .container {
+      max-width: 1080px;
+      padding: 18px;
+    }
+
+    .customer-theme .card,
+    .customer-theme .item-card {
+      background: #fff;
+      border-color: #e4ebe6;
+      box-shadow: 0 8px 24px rgba(23, 43, 36, 0.055);
+    }
+
+    .customer-theme .sync-bar {
+      display: none;
+    }
+
+    .customer-theme input,
+    .customer-theme select,
+    .customer-theme textarea {
+      background: #f7f9f7;
+      border-color: #dce5df;
+      color: #172b24;
+    }
+
+    .customer-theme input::placeholder,
+    .customer-theme textarea::placeholder {
+      color: #84938b;
+    }
+
+    .customer-theme .field-label {
+      color: #33483f;
+    }
+
+    .customer-theme button.primary {
+      background: #177553;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(23, 117, 83, 0.16);
+    }
+
+    .customer-theme button.primary:hover {
+      background: #105e43;
+    }
+
+    .customer-theme button.outline,
+    .customer-theme button.navy {
+      background: #fff;
+      color: #17634e;
+      border-color: #cbd9d0;
+    }
+
+    .customer-theme button.danger {
+      background: #fff5f4;
+      color: #a63e3b;
+      border-color: #f0d2cf;
+    }
+
+    .customer-theme .item-card {
+      padding: 12px;
+      border-radius: 18px;
+      gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .customer-theme .item-card button {
+      min-height: 42px;
+    }
+
+    .customer-theme .item-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(23, 43, 36, 0.1);
+    }
+
+    .customer-theme .item-img,
+    .customer-theme .item-img-placeholder {
+      height: 190px;
+      border-radius: 13px;
+      background: #f2f5f2;
+    }
+
+    .customer-theme .item-title {
+      color: #1d332a;
+      font-size: 16px;
+      line-height: 1.4;
+      margin: 8px 0 5px;
+    }
+
+    .customer-theme .item-desc {
+      color: #6a7972;
+      line-height: 1.55;
+    }
+
+    .customer-theme .info-pill {
+      background: #f1f6f2;
+      color: #50665a;
+      border-color: #e1e9e4;
+    }
+
+    .customer-theme .price-box {
+      color: #13704f;
+      font-size: 17px;
+      margin-top: 2px;
+    }
+
+    .customer-theme .qty-control {
+      border-color: #cfe0d5;
+      background: #f7faf7;
+      border-radius: 12px;
+      padding: 5px;
+    }
+
+    .customer-theme .qty-control button {
+      width: 40px;
+      height: 38px;
+    }
+
+    .customer-theme .qty-value {
+      color: #17634e;
+    }
+
+    .customer-intro {
+      padding: 4px 2px 14px;
+    }
+
+    .customer-intro h2 {
+      margin: 0 0 3px;
+      color: #19382d;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .customer-intro p {
+      margin: 0;
+      color: #697a71;
+      font-size: 14px;
+    }
+
+    .customer-cart-bar {
+      position: sticky;
+      bottom: 10px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border: 1px solid #dce8df !important;
+      border-radius: 18px !important;
+      padding: 14px 16px !important;
+      box-shadow: 0 12px 34px rgba(19, 54, 40, 0.16) !important;
+    }
+
+    .customer-cart-summary {
+      min-width: 0;
+    }
+
+    .customer-cart-label {
+      display: block;
+      color: #697a71;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .customer-cart-total {
+      display: block;
+      color: #17634e;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.3;
+    }
+
+    .customer-cart-meta {
+      display: block;
+      color: #74837c;
+      font-size: 12px;
+    }
+
+    .customer-cart-bar button {
+      min-height: 44px;
+      white-space: nowrap;
+    }
+
+    .customer-search-card {
+      border-radius: 18px;
+    }
+
+    .customer-search-title {
+      color: #31483d;
+      margin-bottom: 7px;
+    }
+
+    .customer-theme .modal-card {
+      background: #fff;
+      border-color: #e1e9e4;
+      color: #172b24;
+    }
+
+    .customer-theme .modal-title {
+      color: #1d332a;
+    }
+
+    .customer-theme .modal-header {
+      border-color: #e5ece7;
+    }
+
+    .customer-theme .list-row {
+      background: #f7f9f7;
+      border-color: #e1e9e4;
+    }
+
+    .customer-theme .muted {
+      color: #64746d;
+    }
+
+    @media (max-width: 640px) {
+      .customer-theme .container {
+        padding: 12px;
+      }
+
+      .customer-theme .items-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .customer-theme .item-card {
+        padding: 9px;
+        border-radius: 15px;
+      }
+
+      .customer-theme .item-img,
+      .customer-theme .item-img-placeholder {
+        height: 135px;
+      }
+
+      .customer-theme .item-title {
+        font-size: 14px;
+      }
+
+      .customer-theme .item-desc {
+        font-size: 12px;
+      }
+
+      .customer-cart-bar {
+        bottom: 8px;
+        gap: 8px;
+        padding: 11px 12px !important;
+      }
+
+      .customer-cart-total {
+        font-size: 18px;
+      }
+
+      .customer-cart-bar button {
+        padding: 9px 11px;
+        font-size: 13px;
+      }
+    }
+
     .editor-theme .app-header {
       background: linear-gradient(135deg, #050d19, #18345a);
     }
@@ -644,7 +930,7 @@
         <img src="/makhzan-alrahman/Screenshot_20270101_051936_com_whatsapp_ViewNewsletterProfilePhoto.jpg" alt="مخزن الرحمن" class="brand-logo" />
         <div>
           <h1 class="brand-title">مخزن الرحمن</h1>
-          <p class="brand-sub">إدارة الأصناف والطلبات</p>
+          <p id="brandSubTitle" class="brand-sub">إدارة الأصناف والطلبات</p>
         </div>
       </div>
       <div id="sessionHeaderBox" class="header-actions hidden">
@@ -775,27 +1061,24 @@
         </div>
       </div>
 
+      <div id="customerIntro" class="customer-intro hidden">
+        <h2>تسوّق من مخزن الرحمن</h2>
+        <p>ابحث عن احتياجك وأضفه إلى سلتك بكل سهولة.</p>
+      </div>
+
       <!-- شريط سلة المشتريات للزبون -->
-      <div id="customerCartBar" class="card hidden">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div>
-            <strong>سلة المشتريات:</strong>
-            <span id="cartUniqueCount">0</span> نوع |
-            <strong>الكمية:</strong> <span id="cartItemsCount">0</span> |
-            <strong>الإجمالي:</strong> <span id="cartTotalAmount">0.00</span>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="outline small-btn" onclick="openCartModal()">عرض السلة</button>
-            <button type="button" class="navy small-btn" onclick="copyOrderToClipboard()">نسخ الطلب</button>
-            <button type="button" class="danger small-btn" onclick="clearCart()">تصفير السلة</button>
-            <button type="button" class="primary small-btn" onclick="submitCustomerOrder()">إرسال الطلب</button>
-          </div>
+      <div id="customerCartBar" class="card customer-cart-bar hidden">
+        <div class="customer-cart-summary">
+          <span class="customer-cart-label">إجمالي السلة</span>
+          <strong id="cartTotalAmount" class="customer-cart-total">0.00</strong>
+          <span class="customer-cart-meta"><span id="cartUniqueCount">0</span> صنف · <span id="cartItemsCount">0</span> قطعة</span>
         </div>
+        <button type="button" class="primary" onclick="openCartModal()">متابعة الطلب</button>
       </div>
 
       <!-- شريط البحث مع الصوت والباركود -->
-      <div class="card">
-        <label class="field-label" for="searchInput">بحث</label>
+      <div class="card customer-search-card">
+        <label class="field-label customer-search-title" for="searchInput">ابحث عن صنف</label>
         <div class="search-row">
           <input id="searchInput" type="text" placeholder="بحث باسم الصنف أو الوصف أو الباركود..." oninput="renderItems()" />
           <button type="button" class="outline small-btn" onclick="startVoiceSearch()" title="بحث بالصوت">🎤</button>
@@ -951,7 +1234,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2.3";
+    const APP_VERSION = "2.4";
     const APP_UPDATED_AT = "2027-01-01";
     const EDITOR_CODE = "fuoad070";
     const EDITOR_SHORT_CODE = "F070";
@@ -1329,9 +1612,14 @@
       const editorControls = document.getElementById("editorControls");
       const customerCartBar = document.getElementById("customerCartBar");
       const supplierFilterBox = document.getElementById("supplierFilterBox");
+      const customerIntro = document.getElementById("customerIntro");
+      const brandSubTitle = document.getElementById("brandSubTitle");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
 
       if (!currentSession) {
         document.body.classList.remove("editor-theme");
+        document.body.classList.remove("customer-theme");
+        if (themeColor) themeColor.content = "#0d1b2e";
         loginScreen.classList.remove("hidden");
         mainAppScreen.classList.add("hidden");
         sessionHeaderBox.classList.add("hidden");
@@ -1339,6 +1627,8 @@
       }
 
       document.body.classList.toggle("editor-theme", currentSession.role === "editor");
+      document.body.classList.toggle("customer-theme", currentSession.role !== "editor");
+      if (themeColor) themeColor.content = currentSession.role === "editor" ? "#071426" : "#103d32";
       loginScreen.classList.add("hidden");
       mainAppScreen.classList.remove("hidden");
       sessionHeaderBox.classList.remove("hidden");
@@ -1348,11 +1638,15 @@
         editorControls.classList.remove("hidden");
         customerCartBar.classList.add("hidden");
         supplierFilterBox.classList.remove("hidden");
+        customerIntro.classList.add("hidden");
+        brandSubTitle.textContent = "إدارة الأصناف والطلبات";
       } else {
         roleBadge.textContent = currentSession.name || "زبون";
         editorControls.classList.add("hidden");
         customerCartBar.classList.remove("hidden");
         supplierFilterBox.classList.add("hidden");
+        customerIntro.classList.remove("hidden");
+        brandSubTitle.textContent = "تسوّق بسهولة";
         document.getElementById("filterSupplier").value = "";
         closeItemForm();
       }
