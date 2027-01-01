@@ -541,11 +541,11 @@
     <!-- الشاشة الرئيسية -->
     <section id="loginScreen" class="card">
       <h2 class="modal-title" style="border:none;padding:0;margin-bottom:6px;">مخزن الرحمن</h2>
-      <p class="muted" style="margin-top:0;">للدخول السريع اكتب الكود (4 أحرف) مباشرة في خانة الكود، أو أدخل الاسم ورقم الموبايل واضغط موافق لطلب رمز الدخول.</p>
+      <p class="muted" style="margin-top:0;">للدخول السريع اكتب رمز الدخول (4 أحرف) في خانة الكود، أو أدخل الاسم ورقم الموبايل واضغط موافق لإرسال رمز واتساب.</p>
 
       <div id="fourCharCodeBox" class="list-row" style="border-color:var(--accent);padding:12px;margin-bottom:14px;">
         <label class="field-label" for="fourCharCodeInput" style="color:#fbbf24;">الكود (4 أحرف)</label>
-        <input id="fourCharCodeInput" class="code-4-input" type="text" maxlength="4" placeholder="----" oninput="handleFourCharAutoLogin(this.value)" />
+        <input id="fourCharCodeInput" class="code-4-input" type="text" maxlength="4" autocomplete="one-time-code" placeholder="----" oninput="handleFourCharAutoLogin(this.value)" />
         <p id="codeStatusLine" class="code-status-line">جار إرسال الكود إليك...</p>
         <p class="code-support-line">إذا لم تصل الرسالة الرجاء الاتصال <span dir="ltr">0936998370</span></p>
       </div>
@@ -697,7 +697,7 @@
   <div id="sheetModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">ربط Google Sheets</h3>
+        <h3 class="modal-title">ربط Google Sheets / إرسال رمز واتساب</h3>
         <button type="button" class="outline small-btn" onclick="closeModal('sheetModal')">إغلاق</button>
       </div>
       <label class="field-label" for="sheetWebAppUrl">رابط Google Apps Script Web App</label>
@@ -812,7 +812,8 @@
       customers: "makhzan_customers_v1",
       orders: "makhzan_orders_v1",
       session: "makhzan_session_v1",
-      sheetUrl: "makhzan_sheet_url_v1"
+      sheetUrl: "makhzan_sheet_url_v1",
+      pendingOtp: "makhzan_pending_otp_v1"
     };
 
     let items = [];
@@ -1010,7 +1011,41 @@
       return saved || DEFAULT_WHATSAPP;
     }
 
-    function submitCodeRequest() {
+    function generateFourCharOtp() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 4; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function extractCodeFromCurrentUrl() {
+      const params = new URLSearchParams(window.location.search || "");
+      let code = params.get("code") || params.get("otp") || "";
+      if (!code && window.location.hash) {
+        const hashStr = window.location.hash.replace(/^#/, "");
+        const hashParams = new URLSearchParams(hashStr.includes("=") ? hashStr : ("code=" + hashStr));
+        code = hashParams.get("code") || hashParams.get("otp") || "";
+      }
+      return String(code || "").trim().slice(0, 4);
+    }
+
+    function applyAutoFilledCodeFromUrl() {
+      const urlCode = extractCodeFromCurrentUrl();
+      if (!urlCode) return;
+      const codeInput = document.getElementById("fourCharCodeInput");
+      const statusLine = document.getElementById("codeStatusLine");
+      if (codeInput) {
+        codeInput.value = urlCode;
+      }
+      if (statusLine) {
+        statusLine.textContent = "تمت تعبئة الرمز تلقائياً...";
+      }
+      handleFourCharAutoLogin(urlCode);
+    }
+
+    async function submitCodeRequest() {
       const nameVal = (document.getElementById("requesterNameInput").value || "").trim();
       const phoneVal = (document.getElementById("requesterPhoneInput").value || "").trim();
 
@@ -1019,7 +1054,15 @@
         return;
       }
 
+      const generatedOtp = generateFourCharOtp();
+      const otpRecord = {
+        name: nameVal,
+        phone: phoneVal,
+        code: generatedOtp,
+        createdAt: Date.now()
+      };
       localStorage.setItem("makhzan_last_requester", JSON.stringify({ name: nameVal, phone: phoneVal }));
+      localStorage.setItem(STORAGE_KEYS.pendingOtp, JSON.stringify(otpRecord));
 
       const codeBox = document.getElementById("fourCharCodeBox");
       const codeInput = document.getElementById("fourCharCodeInput");
@@ -1031,11 +1074,37 @@
         codeInput.focus();
       }
 
-      const phone = getActiveWhatsappNumber();
+      const baseAppUrl = window.location.origin + window.location.pathname;
+      const autoLoginLink = `${baseAppUrl}?code=${encodeURIComponent(generatedOtp)}`;
+
+      if (sheetUrl && navigator.onLine) {
+        try {
+          await fetch(sheetUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "sendWhatsappOtp",
+              name: nameVal,
+              phone: phoneVal,
+              code: generatedOtp,
+              loginUrl: autoLoginLink
+            })
+          });
+          if (statusLine) {
+            statusLine.textContent = "تم إرسال طلب رمز التحقق عبر واتساب...";
+          }
+          return;
+        } catch (err) {
+          // fallback إلى فتح واتساب في حال تعذر الاتصال المباشر بالرابط البرمجي
+        }
+      }
+
+      const targetWhatsapp = phoneVal.replace(/\D/g, "") || getActiveWhatsappNumber();
       const msg = encodeURIComponent(
-        `مرحباً مخزن الرحمن، أطلب رمز الدخول:\nالاسم: ${nameVal}\nرقم الموبايل: ${phoneVal}`
+        `رمز الدخول إلى مخزن الرحمن: ${generatedOtp}\nالاسم: ${nameVal}\nرقم الموبايل: ${phoneVal}\nرابط الدخول التلقائي: ${autoLoginLink}`
       );
-      window.open("https://wa.me/" + phone + "?text=" + msg, "_blank");
+      window.open("https://wa.me/" + targetWhatsapp + "?text=" + msg, "_blank");
     }
 
     function completeLoginSession(sessionObj) {
@@ -1053,9 +1122,10 @@
       const upperClean = clean.toUpperCase();
       const statusLine = document.getElementById("codeStatusLine");
       const reqData = JSON.parse(localStorage.getItem("makhzan_last_requester") || "null") || {};
+      const pendingOtp = JSON.parse(localStorage.getItem(STORAGE_KEYS.pendingOtp) || "null");
       const reqName = (document.getElementById("requesterNameInput").value || "").trim() || reqData.name || "زبون";
 
-      if (clean === EDITOR_CODE || upperClean === EDITOR_SHORT_CODE) {
+      if (clean.toLowerCase() === EDITOR_CODE || upperClean === EDITOR_SHORT_CODE) {
         completeLoginSession({
           role: "editor",
           name: "محرر",
@@ -1073,6 +1143,16 @@
             name: foundCustomer.name || reqName,
             code: foundCustomer.code,
             tier: foundCustomer.tier === "wholesale" ? "wholesale" : "retail"
+          });
+          return;
+        }
+
+        if (pendingOtp && String(pendingOtp.code || "").toUpperCase() === upperClean) {
+          completeLoginSession({
+            role: "customer",
+            name: pendingOtp.name || reqName,
+            code: upperClean,
+            tier: "retail"
           });
           return;
         }
@@ -1557,11 +1637,7 @@
     }
 
     function generateEditorCustomerCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "";
-      for (let i = 0; i < 4; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
+      const code = generateFourCharOtp();
       const input = document.getElementById("newCustomerCode");
       if (input) input.value = code;
     }
@@ -1574,8 +1650,10 @@
         alert("يرجى إضافة رقم واتساب لهذا الزبون أولاً.");
         return;
       }
+      const baseAppUrl = window.location.origin + window.location.pathname;
+      const autoLoginLink = `${baseAppUrl}?code=${encodeURIComponent(cust.code)}`;
       const msg = encodeURIComponent(
-        `مرحباً ${cust.name}، رمز الدخول الخاص بك في مخزن الرحمن هو: ${cust.code}`
+        `مرحباً ${cust.name}، رمز الدخول الخاص بك في مخزن الرحمن هو: ${cust.code}\nرابط الدخول التلقائي: ${autoLoginLink}`
       );
       window.open("https://wa.me/" + cleanPhone + "?text=" + msg, "_blank");
     }
@@ -1712,6 +1790,7 @@
 
     loadInitialData();
     applySessionUI();
+    applyAutoFilledCodeFromUrl();
     if (navigator.onLine) {
       syncFromCloud();
     } else {
