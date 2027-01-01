@@ -14,15 +14,12 @@
   <link rel="apple-touch-icon" href="/makhzan-alrahman/Screenshot_20270101_051936_com_whatsapp_ViewNewsletterProfilePhoto.jpg" />
   <style>
     :root {
-      --navy: #142b4c;
       --navy-dark: #0a1729;
       --navy-mid: #1b3861;
       --navy-card: #10233f;
       --navy-input: #0b182c;
       --accent: #d97706;
       --accent-dark: #b45309;
-      --bg: #0a1729;
-      --card: #10233f;
       --text: #f8fafc;
       --muted: #cbd5e1;
       --border: rgba(148, 163, 184, 0.24);
@@ -47,7 +44,7 @@
     .app-header {
       background: linear-gradient(135deg, #07101d, #18345c);
       color: #fff;
-      padding: 13px 16px;
+      padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 30;
@@ -72,9 +69,9 @@
     }
 
     .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 11px;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
       object-fit: cover;
       background: #fff;
       border: 2px solid var(--accent);
@@ -82,13 +79,10 @@
     }
 
     .brand-title {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 900;
       margin: 0;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      color: #fff;
     }
 
     .brand-sub {
@@ -102,7 +96,6 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-shrink: 0;
     }
 
     .role-badge {
@@ -132,7 +125,7 @@
     }
 
     .card {
-      background: var(--card);
+      background: var(--navy-card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
@@ -159,7 +152,6 @@
       gap: 8px;
       font-size: 13px;
       font-weight: 700;
-      color: #fff;
     }
 
     .dot {
@@ -173,100 +165,6 @@
     .dot.online { background: var(--success); }
     .dot.syncing { background: var(--accent); }
     .dot.offline { background: var(--danger); }
-
-    .editor-top-menu-wrap {
-      position: relative;
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 10px;
-    }
-
-    .menu-trigger-btn {
-      width: auto;
-      padding: 8px 14px;
-      border-radius: 10px;
-      background: var(--navy-mid);
-      color: #fff;
-      border: 1px solid var(--border);
-      font-weight: 800;
-      font-size: 18px;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-
-    .top-action-drawer {
-      position: absolute;
-      top: 44px;
-      right: 0;
-      z-index: 40;
-      width: 245px;
-      background: var(--navy-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
-      padding: 8px;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .top-action-drawer.open {
-      display: flex;
-    }
-
-    .top-action-drawer button {
-      width: 100%;
-      margin: 0;
-      text-align: right;
-      padding: 9px 12px;
-      font-size: 13px;
-      border-radius: 8px;
-    }
-
-    .navy-pair-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .btn-navy-dark {
-      background: #091526;
-      color: #fff;
-      border: 1px solid var(--border);
-      margin: 0;
-      width: 100%;
-    }
-
-    .btn-navy-mid {
-      background: #1e3d6b;
-      color: #fff;
-      border: 1px solid var(--border);
-      margin: 0;
-      width: 100%;
-    }
-
-    .stack-btn {
-      width: 100%;
-      margin: 0 0 8px 0;
-    }
-
-    .btn-featured-add {
-      width: 100%;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      font-weight: 800;
-      padding: 12px 14px;
-      margin: 4px 0 12px 0;
-    }
-
-    .btn-featured-add:hover {
-      background: var(--accent-dark);
-    }
 
     button {
       font-family: inherit;
@@ -320,7 +218,7 @@
       border: 1px solid rgba(148, 163, 184, 0.32);
       border-radius: 10px;
       background: var(--navy-input);
-      color: #ffffff;
+      color: #fff;
       margin-bottom: 10px;
     }
 
@@ -347,7 +245,7 @@
 
     .code-4-input::placeholder {
       color: #cbd5e1;
-      opacity: 0.65;
+      opacity: 0.45;
     }
 
     .code-status-line {
@@ -384,43 +282,70 @@
       }
     }
 
-    .barcode-row {
+    .editor-top-menu-wrap {
+      position: relative;
       display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .menu-trigger-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--navy-mid);
+      color: #fff;
+      border: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .top-action-drawer {
+      position: absolute;
+      top: 44px;
+      right: 0;
+      z-index: 40;
+      width: 245px;
+      background: var(--navy-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+      padding: 8px;
+      display: none;
+      flex-direction: column;
       gap: 6px;
-      align-items: center;
-      margin: 4px 0 10px;
-      flex-wrap: wrap;
     }
 
-    .barcode-row input {
-      margin: 0 !important;
-      flex: 1;
-      min-width: 140px;
+    .top-action-drawer.open {
+      display: flex;
     }
 
-    .barcode-visual {
-      margin-top: 8px;
-      padding: 8px 10px;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      text-align: center;
-    }
-
-    .barcode-visual svg {
-      max-width: 240px;
+    .top-action-drawer button {
       width: 100%;
-      height: 38px;
-      display: block;
-      margin: 0 auto 4px;
+      margin: 0;
+      text-align: right;
+      padding: 9px 12px;
+      font-size: 13px;
+      border-radius: 8px;
     }
 
-    .barcode-code-text {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: #11233e;
-      direction: ltr;
+    .stack-btn {
+      width: 100%;
+      margin: 0 0 8px 0;
+    }
+
+    .btn-featured-add {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 800;
+      padding: 12px 14px;
+      margin: 4px 0 12px 0;
+    }
+
+    .btn-featured-add:hover {
+      background: var(--accent-dark);
     }
 
     .items-grid {
@@ -430,7 +355,7 @@
     }
 
     .item-card {
-      background: var(--card);
+      background: var(--navy-card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
@@ -465,7 +390,7 @@
       font-size: 16px;
       font-weight: 800;
       margin: 4px 0;
-      color: #ffffff;
+      color: #fff;
     }
 
     .item-desc {
@@ -526,7 +451,7 @@
     }
 
     .modal-card {
-      background: var(--card);
+      background: var(--navy-card);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -551,7 +476,7 @@
       margin: 0;
       font-size: 17px;
       font-weight: 800;
-      color: #ffffff;
+      color: #fff;
     }
 
     .hidden {
@@ -610,15 +535,14 @@
         <span id="syncDot" class="dot"></span>
         <span id="syncText">جاهز</span>
       </div>
-      <div id="syncMeta" class="muted">محلي + سحابي</div>
+      <div class="muted">محلي + سحابي</div>
     </div>
 
-    <!-- الشاشة الرئيسية: دخول سريع عبر خانة الكود + نموذج طلب الكود للزبون -->
+    <!-- الشاشة الرئيسية -->
     <section id="loginScreen" class="card">
       <h2 class="modal-title" style="border:none;padding:0;margin-bottom:6px;">مخزن الرحمن</h2>
       <p class="muted" style="margin-top:0;">للدخول السريع اكتب الكود (4 أحرف) مباشرة في خانة الكود، أو أدخل الاسم ورقم الموبايل واضغط موافق لطلب رمز الدخول.</p>
 
-      <!-- نافذة الكود المكون من 4 أحرف ظاهرة مباشرة للدخول السريع -->
       <div id="fourCharCodeBox" class="list-row" style="border-color:var(--accent);padding:12px;margin-bottom:14px;">
         <label class="field-label" for="fourCharCodeInput" style="color:#fbbf24;">الكود (4 أحرف)</label>
         <input id="fourCharCodeInput" class="code-4-input" type="text" maxlength="4" placeholder="----" oninput="handleFourCharAutoLogin(this.value)" />
@@ -626,23 +550,18 @@
         <p class="code-support-line">إذا لم تصل الرسالة الرجاء الاتصال <span dir="ltr">0936998370</span></p>
       </div>
 
-      <!-- الاسم -->
       <label class="field-label" for="requesterNameInput">الاسم</label>
       <input id="requesterNameInput" type="text" placeholder="اكتب اسمك الكامل" />
 
-      <!-- رقم الموبايل -->
       <label class="field-label" for="requesterPhoneInput">رقم الموبايل</label>
       <input id="requesterPhoneInput" type="tel" dir="ltr" placeholder="09XXXXXXXX" />
 
-      <!-- زر موافق -->
       <button type="button" class="primary" style="width:100%;" onclick="submitCodeRequest()">موافق</button>
     </section>
 
-    <!-- واجهة التطبيق الرئيسية بعد الدخول -->
+    <!-- واجهة التطبيق الرئيسية -->
     <section id="mainAppScreen" class="hidden">
-      <!-- أدوات المحرر -->
       <div id="editorControls" class="card hidden">
-        <!-- قائمة علوية على اليمين (ثلاث نقط فوق بعض) -->
         <div class="editor-top-menu-wrap">
           <button type="button" class="menu-trigger-btn" onclick="toggleTopActionDrawer(event)" title="قائمة الإجراءات">
             <span>⋮</span>
@@ -657,43 +576,31 @@
           </div>
         </div>
 
-        <!-- قمة الأزرار: تصدير نسخة واستيراد نسخة بتدرج الكحلي -->
-        <div class="navy-pair-grid">
-          <button type="button" class="btn-navy-dark" onclick="exportBackup()">تصدير نسخة</button>
-          <button type="button" class="btn-navy-mid" onclick="triggerImportBackup()">استيراد نسخة</button>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button type="button" class="navy" onclick="exportBackup()">تصدير نسخة</button>
+          <button type="button" class="outline" onclick="triggerImportBackup()">استيراد نسخة</button>
         </div>
 
-        <!-- تحتهم مربع الواتساب -->
-        <div class="card" style="margin-bottom:10px;padding:12px;">
-          <label class="field-label" for="editorWhatsappInput" style="margin-top:0;">رقم الواتساب للتواصل والطلبات</label>
+        <div class="card" style="margin-bottom:10px;padding:12px;background:var(--navy-input);">
+          <label class="field-label" for="editorWhatsappInput">رقم الواتساب للتواصل والطلبات</label>
           <input id="editorWhatsappInput" type="text" dir="ltr" placeholder="مثال: 963936998370" oninput="updateEditorWhatsapp(this.value)" />
         </div>
 
-        <!-- تحتهم إدارة الزبائن والرموز -->
         <button type="button" class="outline stack-btn" onclick="openCustomersModal()">
           إدارة الزبائن والرموز (<span id="customersCountBadge">0</span>)
         </button>
 
-        <!-- تحتهم طلبات الزبائن -->
         <button type="button" class="outline stack-btn" onclick="openOrdersModal()">
           طلبات الزبائن (<span id="ordersCountBadge">0</span>)
         </button>
 
-        <!-- تحتهم إضافة وحدة -->
         <button type="button" class="navy stack-btn" onclick="openUnitModal()">+ إضافة وحدة</button>
-
-        <!-- تحتهم إضافة مورد -->
         <button type="button" class="navy stack-btn" onclick="openSupplierModal()">+ إضافة مورد</button>
-
-        <!-- تحتهم إضافة قسم مواد -->
         <button type="button" class="navy stack-btn" onclick="openCategoryModal()">+ إضافة قسم مواد</button>
-
-        <!-- في الأسفل باللون المميز: إضافة صنف -->
         <button type="button" class="btn-featured-add" onclick="openNewItemForm()">+ إضافة صنف</button>
 
         <input id="importFileInput" type="file" accept="application/json,.json" class="hidden" onchange="importBackup(event)" />
 
-        <!-- نموذج إضافة / تعديل صنف -->
         <div id="itemFormCard" class="card hidden" style="background:var(--navy-input);margin-top:10px;">
           <h3 id="itemFormTitle" class="modal-title" style="border:none;padding:0;margin-bottom:10px;">إضافة صنف جديد</h3>
 
@@ -701,12 +608,9 @@
           <input id="itemName" type="text" placeholder="مثال: برغي مجلفن 10 ملم" />
 
           <label class="field-label" for="itemBarcode">رمز الباركود</label>
-          <div class="barcode-row">
-            <input id="itemBarcode" type="text" dir="ltr" placeholder="مثال: 6281234567890 أو MR-100001" />
+          <div style="display:flex;gap:6px;margin-bottom:10px;">
+            <input id="itemBarcode" type="text" dir="ltr" placeholder="مثال: MR-100001" style="margin-bottom:0;flex:1;" />
             <button type="button" class="outline small-btn" onclick="generateItemBarcode()">توليد</button>
-            <button type="button" class="outline small-btn" onclick="scanBarcodeCamera('itemBarcode')">مسح</button>
-            <button type="button" class="outline small-btn" onclick="document.getElementById('barcodePhotoInput').click()">صورة</button>
-            <input id="barcodePhotoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="scanBarcodeFromFile(event, 'itemBarcode')" />
           </div>
 
           <div class="grid-2">
@@ -756,7 +660,6 @@
         </div>
       </div>
 
-      <!-- شريط سلة الطلب للزبون -->
       <div id="customerCartBar" class="card hidden">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div>
@@ -771,12 +674,9 @@
         </div>
       </div>
 
-      <!-- البحث والفلترة -->
       <div class="card">
-        <div class="barcode-row" style="margin-top:0;margin-bottom:10px;">
-          <input id="searchInput" type="text" placeholder="بحث باسم الصنف أو الوصف أو الباركود..." oninput="renderItems()" />
-          <button type="button" class="outline small-btn" onclick="scanBarcodeForSearch()">مسح باركود</button>
-        </div>
+        <label class="field-label" for="searchInput">بحث</label>
+        <input id="searchInput" type="text" placeholder="بحث باسم الصنف أو الوصف أو الباركود..." oninput="renderItems()" />
         <div class="grid-2" style="margin-bottom:0;">
           <div>
             <label class="field-label" for="filterCategory">تصفية حسب القسم</label>
@@ -789,12 +689,11 @@
         </div>
       </div>
 
-      <!-- قائمة الأصناف -->
       <div id="itemsContainer" class="items-grid"></div>
     </section>
   </main>
 
-  <!-- نافذة إعدادات ربط Google Sheets (للمحرر) -->
+  <!-- نوافذ المحرر والزبون -->
   <div id="sheetModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -810,7 +709,6 @@
     </div>
   </div>
 
-  <!-- نافذة إدارة الزبائن والرموز (توليد وإرسال الرمز عبر واتساب من صفحة المحرر) -->
   <div id="customersModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -845,7 +743,6 @@
     </div>
   </div>
 
-  <!-- نافذة طلبات الزبائن -->
   <div id="ordersModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -856,7 +753,6 @@
     </div>
   </div>
 
-  <!-- نافذة سلة الزبون -->
   <div id="cartModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -868,7 +764,6 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة وحدة -->
   <div id="unitModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -876,12 +771,11 @@
         <button type="button" class="outline small-btn" onclick="closeModal('unitModal')">إغلاق</button>
       </div>
       <label class="field-label" for="newUnitName">اسم الوحدة</label>
-      <input id="newUnitName" type="text" placeholder="مثال: كرتون، دستة، قطعة، كيلو" />
+      <input id="newUnitName" type="text" placeholder="مثال: كرتون، دستة، قطعة" />
       <button type="button" class="primary" style="width:100%;" onclick="addUnit()">حفظ الوحدة</button>
     </div>
   </div>
 
-  <!-- نافذة إضافة مورد -->
   <div id="supplierModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -889,12 +783,11 @@
         <button type="button" class="outline small-btn" onclick="closeModal('supplierModal')">إغلاق</button>
       </div>
       <label class="field-label" for="newSupplierName">اسم المورد</label>
-      <input id="newSupplierName" type="text" placeholder="مثال: سانوسيان" />
+      <input id="newSupplierName" type="text" placeholder="مثال: ساكو" />
       <button type="button" class="primary" style="width:100%;" onclick="addSupplier()">حفظ المورد</button>
     </div>
   </div>
 
-  <!-- نافذة إضافة قسم مواد -->
   <div id="categoryModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -960,6 +853,7 @@
     }
 
     function loadInitialData() {
+      localStorage.removeItem(STORAGE_KEYS.session);
       try {
         items = (JSON.parse(localStorage.getItem(STORAGE_KEYS.items) || "[]") || []).map(normalizeItem);
         categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.categories) || '["عام"]');
@@ -967,11 +861,6 @@
         units = JSON.parse(localStorage.getItem(STORAGE_KEYS.units) || '["قطعة"]');
         customers = JSON.parse(localStorage.getItem(STORAGE_KEYS.customers) || "[]");
         orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]");
-        currentSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || "null");
-        if (currentSession && currentSession.role === "editor") {
-          currentSession = null;
-          localStorage.removeItem(STORAGE_KEYS.session);
-        }
         sheetUrl = localStorage.getItem(STORAGE_KEYS.sheetUrl) || "";
       } catch (e) {
         items = [];
@@ -980,7 +869,6 @@
         units = ["قطعة"];
         customers = [];
         orders = [];
-        currentSession = null;
         sheetUrl = "";
       }
 
@@ -1007,12 +895,8 @@
     function setSyncStatus(state, text) {
       const dot = document.getElementById("syncDot");
       const label = document.getElementById("syncText");
-      if (dot) {
-        dot.className = "dot " + (state || "");
-      }
-      if (label) {
-        label.textContent = text || "";
-      }
+      if (dot) dot.className = "dot " + (state || "");
+      if (label) label.textContent = text || "";
     }
 
     async function pushToCloud(actionName = "syncAll") {
@@ -1084,21 +968,13 @@
       pushToCloud(actionName);
     }
 
-    function syncLocalToCloudNow() {
-      if (!navigator.onLine) {
-        setSyncStatus("offline", "بدون نت (محفوظ محلياً)");
-        return;
-      }
-      if (!sheetUrl) {
-        setSyncStatus("online", "محلي");
-        return;
-      }
-      saveAllLocal();
-      pushToCloud("reconnectSync");
-    }
-
     window.addEventListener("online", () => {
-      syncLocalToCloudNow();
+      if (sheetUrl) {
+        saveAllLocal();
+        pushToCloud("reconnectSync");
+      } else {
+        setSyncStatus("online", "محلي");
+      }
     });
 
     window.addEventListener("offline", () => {
@@ -1131,8 +1007,7 @@
 
     function getActiveWhatsappNumber() {
       const saved = (localStorage.getItem("makhzan_editor_whatsapp") || "").replace(/\D/g, "");
-      if (saved) return saved;
-      return DEFAULT_WHATSAPP;
+      return saved || DEFAULT_WHATSAPP;
     }
 
     function submitCodeRequest() {
@@ -1165,10 +1040,10 @@
 
     function completeLoginSession(sessionObj) {
       currentSession = sessionObj;
-      if (sessionObj.role !== "editor") {
-        localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(currentSession));
-      } else {
+      if (sessionObj.role === "editor") {
         localStorage.removeItem(STORAGE_KEYS.session);
+      } else {
+        localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(currentSession));
       }
       applySessionUI();
     }
@@ -1438,150 +1313,7 @@
       const input = document.getElementById("itemBarcode");
       if (input) {
         input.value = `MR-${randPart}`;
-        input.dispatchEvent(new Event("input"));
       }
-    }
-
-    async function detectBarcodeFromSource(source, onDetected) {
-      if (!("BarcodeDetector" in window)) {
-        return false;
-      }
-      const detector = new BarcodeDetector({
-        formats: ["ean_13", "ean_8", "code_128", "code_39", "upc_a", "upc_e", "qr_code"]
-      });
-      const codes = await detector.detect(source);
-      if (codes && codes.length && codes[0].rawValue) {
-        onDetected(codes[0].rawValue.trim());
-        return true;
-      }
-      return false;
-    }
-
-    async function scanBarcodeCamera(targetInputId, onDetectedCallback) {
-      const applyCode = (code) => {
-        const input = document.getElementById(targetInputId);
-        if (input) {
-          input.value = code;
-          input.dispatchEvent(new Event("input"));
-        }
-        if (typeof onDetectedCallback === "function") {
-          onDetectedCallback(code);
-        }
-      };
-
-      if (!("BarcodeDetector" in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        const fileInput = document.getElementById("barcodePhotoInput");
-        if (fileInput) {
-          fileInput.click();
-        } else {
-          alert("المسح المباشر غير مدعوم هنا، يمكنك إدخال الباركود أو الضغط على توليد.");
-        }
-        return;
-      }
-
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        const video = document.createElement("video");
-        video.srcObject = stream;
-        video.setAttribute("playsinline", "true");
-        await video.play();
-
-        const stopStream = () => {
-          stream.getTracks().forEach(t => t.stop());
-        };
-
-        const timer = setTimeout(() => {
-          stopStream();
-          alert("لم يتم التقاط باركود خلال المهلة المحددة، يمكنك المحاولة مرة أخرى أو إدخال الرقم يدوياً.");
-        }, 12000);
-
-        const poll = async () => {
-          if (!stream.active) return;
-          try {
-            const found = await detectBarcodeFromSource(video, (code) => {
-              clearTimeout(timer);
-              stopStream();
-              applyCode(code);
-            });
-            if (found) return;
-          } catch (e) {}
-          requestAnimationFrame(poll);
-        };
-        requestAnimationFrame(poll);
-      } catch (err) {
-        alert("تعذر فتح الكاميرا، تأكد من السماح بالوصول للكاميرا أو استخدم زر توليد/إدخال الرقم.");
-      }
-    }
-
-    function scanBarcodeFromFile(event, targetInputId, onDetectedCallback) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      const applyCode = (code) => {
-        const input = document.getElementById(targetInputId);
-        if (input) {
-          input.value = code;
-          input.dispatchEvent(new Event("input"));
-        }
-        if (typeof onDetectedCallback === "function") {
-          onDetectedCallback(code);
-        }
-      };
-
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        const img = new Image();
-        img.onload = async function() {
-          try {
-            const ok = await detectBarcodeFromSource(img, applyCode);
-            if (!ok) {
-              alert("لم يتم التعرف على باركود واضح في الصورة، جرب صورة أوضح أو أدخل الرقم يدوياً.");
-            }
-          } catch (err) {
-            alert("تعذر قراءة الباركود من الصورة في هذا المتصفح، يمكنك إدخال الرقم يدوياً.");
-          }
-        };
-        img.src = evt.target.result;
-      };
-      reader.readAsDataURL(file);
-      event.target.value = "";
-    }
-
-    function scanBarcodeForSearch() {
-      scanBarcodeCamera("searchInput", (code) => {
-        renderItems();
-        const exactMatch = items.find(i => (i.barcode || "").toLowerCase() === code.toLowerCase());
-        if (exactMatch && currentSession && currentSession.role === "editor") {
-          editItem(exactMatch.id);
-        }
-      });
-    }
-
-    function renderBarcodeSvg(code) {
-      const clean = String(code || "").trim();
-      if (!clean) return "";
-      let bars = "";
-      let x = 4;
-      for (let i = 0; i < clean.length; i++) {
-        const ch = clean.charCodeAt(i);
-        const pattern = ((ch * 31 + (i + 1) * 17) % 14) + 2;
-        for (let b = 0; b < 4; b++) {
-          const isBar = ((pattern >> (b % 3)) & 1) === 1 || b === 0;
-          const w = ((pattern + b) % 2 === 0) ? 2 : 4;
-          if (isBar) {
-            bars += `<rect x="${x}" y="2" width="${w}" height="32" fill="#11233e" />`;
-          }
-          x += w + 1.5;
-        }
-        x += 2;
-      }
-      const totalW = Math.max(120, x + 4);
-      return `
-        <div class="barcode-visual">
-          <svg viewBox="0 0 ${totalW} 36" xmlns="http://www.w3.org/2000/svg">${bars}</svg>
-          <div class="barcode-code-text">${escapeHtml(clean)}</div>
-        </div>
-      `;
     }
 
     function getCustomerItemPrice(item) {
@@ -1628,24 +1360,20 @@
           ? `<span class="info-pill">باركود: <b dir="ltr">${escapeHtml(item.barcode)}</b></span>`
           : "";
 
-        let editorHtml = "";
-        if (isEditor) {
-          editorHtml = `
+        const actionHtml = isEditor
+          ? `
             <div class="editor-details">
               <div><strong>التكلفة:</strong> ${Number(item.cost || 0).toFixed(2)} | <strong>مفرق:</strong> ${Number(item.retailPrice || 0).toFixed(2)} | <strong>جملة:</strong> ${Number(item.wholesalePrice || 0).toFixed(2)}</div>
               <div><strong>المورد:</strong> ${escapeHtml(item.supplier)}</div>
-              ${item.barcode ? renderBarcodeSvg(item.barcode) : ""}
               <div class="editor-actions">
                 <button type="button" class="outline small-btn" onclick="editItem('${escapeHtml(item.id)}')">تعديل</button>
                 <button type="button" class="danger small-btn" onclick="deleteItem('${escapeHtml(item.id)}')">حذف</button>
               </div>
             </div>
-          `;
-        } else {
-          editorHtml = `
+          `
+          : `
             <button type="button" class="primary small-btn" style="width:100%;" onclick="addToCart('${escapeHtml(item.id)}')">إضافة إلى الطلب</button>
           `;
-        }
 
         return `
           <article class="item-card">
@@ -1661,7 +1389,7 @@
             </div>
             <div>
               <div class="price-box" style="margin-bottom:6px;">السعر: ${Number(priceVal).toFixed(2)}</div>
-              ${editorHtml}
+              ${actionHtml}
             </div>
           </article>
         `;
