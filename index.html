@@ -879,6 +879,100 @@
       object-fit: cover;
     }
 
+    .orders-modal-card {
+      max-width: 760px;
+    }
+
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--navy-input);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .order-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .order-status {
+      display: inline-block;
+      width: auto;
+      min-width: 130px;
+      margin: 0;
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+
+    .order-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .order-actions button {
+      width: 100%;
+    }
+
+    .order-items {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .order-items li {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13px;
+    }
+
+    .order-items li:last-child {
+      border-bottom: 0;
+    }
+
+    @media (max-width: 640px) {
+      .order-card-head {
+        flex-direction: column;
+      }
+
+      .order-status {
+        width: 100%;
+      }
+
+      .order-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      #printInvoice,
+      #printInvoice * {
+        visibility: visible;
+      }
+
+      #printInvoice {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        color: #000;
+        background: #fff;
+        padding: 18mm;
+      }
+    }
+
     .editor-theme button:not(.danger) {
       border-radius: 11px;
       font-weight: 800;
@@ -1173,7 +1267,7 @@
   </div>
 
   <div id="ordersModal" class="modal-backdrop">
-    <div class="modal-card">
+    <div class="modal-card orders-modal-card">
       <div class="modal-header">
         <h3 class="modal-title">طلبات الزبائن</h3>
         <button type="button" class="outline small-btn" onclick="closeModal('ordersModal')">إغلاق</button>
@@ -1234,7 +1328,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2.4";
+    const APP_VERSION = "2.5";
     const APP_UPDATED_AT = "2027-01-01";
     const EDITOR_CODE = "fuoad070";
     const EDITOR_SHORT_CODE = "F070";
@@ -2295,16 +2389,112 @@
         box.innerHTML = `<p class="muted">لا توجد طلبات حتى الآن.</p>`;
       } else {
         box.innerHTML = orders.map(o => `
-          <div class="list-row">
-            <div><strong>${escapeHtml(o.id)}</strong> — ${escapeHtml(o.customerName)}${o.customerCode ? ` (<span dir="ltr">${escapeHtml(o.customerCode)}</span>)` : ""}</div>
-            <div class="muted">${escapeHtml(o.createdAt)} | الإجمالي: ${Number(o.total || 0).toFixed(2)}</div>
-            <ul style="margin:6px 0 0;padding-right:18px;font-size:13px;">
-              ${(o.items || []).map(i => `<li>${escapeHtml(i.name)} × ${i.qty} ${escapeHtml(i.unit || "")}</li>`).join("")}
+          <article class="order-card">
+            <div class="order-card-head">
+              <div>
+                <div><strong>${escapeHtml(o.id)}</strong></div>
+                <div>${escapeHtml(o.customerName)}${o.customerCode ? ` — رمز <span dir="ltr">${escapeHtml(o.customerCode)}</span>` : ""}</div>
+                <div class="muted">${escapeHtml(o.createdAt)}</div>
+              </div>
+              <select class="order-status" onchange="updateOrderStatus('${escapeHtml(o.id)}', this.value)" aria-label="حالة الطلب">
+                ${["جديد", "قيد التجهيز", "جاهز", "تم التسليم", "ملغي"].map(status =>
+                  `<option value="${status}" ${(o.status || "جديد") === status ? "selected" : ""}>${status}</option>`
+                ).join("")}
+              </select>
+            </div>
+            <ul class="order-items">
+              ${(o.items || []).map(i =>
+                `<li><span>${escapeHtml(i.name)} × ${i.qty} ${escapeHtml(i.unit || "")}</span><strong>${(Number(i.qty) * Number(i.price || 0)).toFixed(2)}</strong></li>`
+              ).join("")}
             </ul>
-          </div>
+            <div style="text-align:left;font-size:18px;font-weight:900;color:#22c55e;margin-top:8px;">
+              الإجمالي: ${Number(o.total || 0).toFixed(2)}
+            </div>
+            <div class="order-actions">
+              <button type="button" class="navy" onclick="printOrderInvoice('${escapeHtml(o.id)}')">طباعة الفاتورة</button>
+              <button type="button" class="danger" onclick="deleteOrder('${escapeHtml(o.id)}')">حذف الطلب</button>
+            </div>
+          </article>
         `).join("");
       }
       openModal("ordersModal");
+    }
+
+    function updateOrderStatus(orderId, status) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = status;
+      saveAndSync("updateOrderStatus");
+    }
+
+    function deleteOrder(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      if (!confirm(`هل تريد حذف الطلب ${order.id} نهائيًا؟`)) return;
+      orders = orders.filter(o => o.id !== orderId);
+      saveAndSync("deleteOrder");
+      openOrdersModal();
+    }
+
+    function printOrderInvoice(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      const printWindow = window.open("", "_blank", "width=900,height=700");
+      if (!printWindow) {
+        alert("يرجى السماح بالنوافذ المنبثقة لطباعة الفاتورة.");
+        return;
+      }
+
+      const rows = (order.items || []).map(i => `
+        <tr>
+          <td>${escapeHtml(i.name)}</td>
+          <td>${i.qty} ${escapeHtml(i.unit || "")}</td>
+          <td>${Number(i.price || 0).toFixed(2)}</td>
+          <td>${(Number(i.qty) * Number(i.price || 0)).toFixed(2)}</td>
+        </tr>
+      `).join("");
+
+      printWindow.document.write(`<!DOCTYPE html>
+        <html lang="ar" dir="rtl">
+        <head>
+          <meta charset="UTF-8" />
+          <title>فاتورة ${escapeHtml(order.id)}</title>
+          <style>
+            body { font-family: Tahoma, Arial, sans-serif; margin: 24px; color: #111827; }
+            .invoice { max-width: 800px; margin: 0 auto; }
+            .header { display:flex; align-items:center; justify-content:space-between; border-bottom:3px solid #0f766e; padding-bottom:14px; }
+            h1 { margin:0; color:#0f766e; }
+            .details { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0; }
+            table { width:100%; border-collapse:collapse; }
+            th, td { border:1px solid #d1d5db; padding:9px; text-align:right; }
+            th { background:#f3f4f6; }
+            .total { text-align:left; font-size:20px; font-weight:bold; margin-top:16px; }
+            @media print { body { margin:0; } }
+          </style>
+        </head>
+        <body>
+          <div class="invoice">
+            <div class="header">
+              <div><h1>مخزن الرحمن</h1><div>فاتورة طلب</div></div>
+              <div><strong>${escapeHtml(order.id)}</strong></div>
+            </div>
+            <div class="details">
+              <div><strong>الزبون:</strong> ${escapeHtml(order.customerName)}</div>
+              <div><strong>رمز الزبون:</strong> ${escapeHtml(order.customerCode || "-")}</div>
+              <div><strong>التاريخ:</strong> ${escapeHtml(order.createdAt)}</div>
+              <div><strong>الحالة:</strong> ${escapeHtml(order.status || "جديد")}</div>
+            </div>
+            <table>
+              <thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>المجموع</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+            <div class="total">الإجمالي: ${Number(order.total || 0).toFixed(2)}</div>
+          </div>
+        </body>
+        </html>`);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => printWindow.print(), 250);
     }
 
     function exportBackup() {
