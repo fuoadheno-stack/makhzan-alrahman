@@ -1,10 +1,14 @@
-const CACHE_NAME = "makhzan-alrahman-v2";
+const CACHE_NAME = "makhzan-alrahman-v3";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(["./", "./index.html", "./manifest.json"])
-    )
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll([
+        "./",
+        "./index.html",
+        "./manifest.json"
+      ]);
+    })
   );
   self.skipWaiting();
 });
