@@ -282,6 +282,18 @@
       }
     }
 
+    .search-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+      margin-bottom: 10px;
+    }
+
+    .search-row input {
+      margin-bottom: 0;
+      flex: 1;
+    }
+
     .editor-top-menu-wrap {
       position: relative;
       display: flex;
@@ -305,7 +317,7 @@
       top: 44px;
       right: 0;
       z-index: 40;
-      width: 255px;
+      width: 265px;
       background: var(--navy-card);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -327,6 +339,15 @@
       padding: 9px 12px;
       font-size: 13px;
       border-radius: 8px;
+    }
+
+    .version-note {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      padding-top: 6px;
+      margin-top: 2px;
+      border-top: 1px solid var(--border);
     }
 
     .stack-btn {
@@ -403,6 +424,36 @@
       font-size: 15px;
       font-weight: 800;
       color: #4ade80;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--navy-input);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .qty-control button {
+      width: 38px;
+      height: 34px;
+      padding: 0;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-value {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fbbf24;
+      min-width: 28px;
+      text-align: center;
     }
 
     .info-pill {
@@ -510,6 +561,14 @@
       color: var(--muted);
       font-size: 13px;
     }
+
+    #barcodeVideo {
+      width: 100%;
+      border-radius: 10px;
+      background: #000;
+      max-height: 260px;
+      object-fit: cover;
+    }
   </style>
 </head>
 <body>
@@ -541,13 +600,13 @@
     <!-- الشاشة الرئيسية -->
     <section id="loginScreen" class="card">
       <h2 class="modal-title" style="border:none;padding:0;margin-bottom:6px;">مخزن الرحمن</h2>
-      <p class="muted" style="margin-top:0;">للدخول السريع اكتب رمز الدخول (4 أحرف) في خانة الكود، أو أدخل الاسم ورقم الموبايل واضغط موافق لإرسال رسالة واتساب يدوياً.</p>
+      <p class="muted" style="margin-top:0;">أدخل رمز الدخول الرقمي (4 أرقام) الذي وصلك عبر واتساب، أو اطلب الرمز من المحرر بإدخال الاسم ورقم الموبايل ثم الضغط على موافق.</p>
 
       <div id="fourCharCodeBox" class="list-row" style="border-color:var(--accent);padding:12px;margin-bottom:14px;">
-        <label class="field-label" for="fourCharCodeInput" style="color:#fbbf24;">الكود (4 أحرف)</label>
+        <label class="field-label" for="fourCharCodeInput" style="color:#fbbf24;">رمز الدخول (4 أرقام)</label>
         <input id="fourCharCodeInput" class="code-4-input" type="text" maxlength="4" autocomplete="one-time-code" placeholder="----" oninput="handleFourCharAutoLogin(this.value)" />
-        <p id="codeStatusLine" class="code-status-line">بانتظار إدخال الكود أو طلب إرساله عبر واتساب...</p>
-        <p class="code-support-line">إذا لم تصل الرسالة الرجاء الاتصال <span dir="ltr">0936998370</span></p>
+        <p id="codeStatusLine" class="code-status-line">بانتظار إدخال رمز الدخول...</p>
+        <p class="code-support-line">إذا لم يصلك الرمز الرجاء الاتصال <span dir="ltr">0936998370</span></p>
       </div>
 
       <label class="field-label" for="requesterNameInput">الاسم</label>
@@ -556,24 +615,25 @@
       <label class="field-label" for="requesterPhoneInput">رقم الموبايل</label>
       <input id="requesterPhoneInput" type="tel" dir="ltr" placeholder="09XXXXXXXX" />
 
-      <button type="button" class="primary" style="width:100%;" onclick="submitCodeRequest()">موافق</button>
+      <button type="button" class="primary" style="width:100%;" onclick="submitCodeRequest()">موافق (طلب رمز واتساب)</button>
     </section>
 
     <!-- واجهة التطبيق الرئيسية -->
     <section id="mainAppScreen" class="hidden">
       <div id="editorControls" class="card hidden">
-        <!-- جميع أدوات القائمة المنسدلة موجودة في القائمة فقط دون تكرار في الصفحة -->
         <div class="editor-top-menu-wrap">
           <button type="button" class="menu-trigger-btn" onclick="toggleTopActionDrawer(event)" title="قائمة الإجراءات">
             <span>⋮</span>
           </button>
           <div id="topActionDrawer" class="top-action-drawer">
+            <button type="button" class="outline" onclick="checkAppUpdate(); closeTopActionDrawer();">🔄 تحديث التطبيق</button>
             <button type="button" class="outline" onclick="syncFromCloud(); closeTopActionDrawer();">مزامنة</button>
             <button type="button" class="outline" onclick="openSheetModal(); closeTopActionDrawer();">ربط الشيت</button>
             <button type="button" class="outline" onclick="exportBackup(); closeTopActionDrawer();">تصدير نسخة</button>
             <button type="button" class="outline" onclick="triggerImportBackup(); closeTopActionDrawer();">استيراد نسخة</button>
             <button type="button" class="outline" onclick="openCustomersModal(); closeTopActionDrawer();">إدارة الزبائن والرموز (<span id="drawerCustomersCount">0</span>)</button>
             <button type="button" class="outline" onclick="openOrdersModal(); closeTopActionDrawer();">طلبات الزبائن (<span id="drawerOrdersCount">0</span>)</button>
+            <div class="version-note" id="appVersionNote">الإصدار: 2.1 — 2027-01-01</div>
           </div>
         </div>
 
@@ -648,23 +708,32 @@
         </div>
       </div>
 
+      <!-- شريط سلة المشتريات للزبون -->
       <div id="customerCartBar" class="card hidden">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div>
-            <strong>سلة الطلب الحالية:</strong>
-            <span id="cartItemsCount">0</span> صنف |
+            <strong>سلة المشتريات:</strong>
+            <span id="cartUniqueCount">0</span> نوع |
+            <strong>الكمية:</strong> <span id="cartItemsCount">0</span> |
             <strong>الإجمالي:</strong> <span id="cartTotalAmount">0.00</span>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="outline small-btn" onclick="openCartModal()">عرض الطلب</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="outline small-btn" onclick="openCartModal()">عرض السلة</button>
+            <button type="button" class="navy small-btn" onclick="copyOrderToClipboard()">نسخ الطلب</button>
+            <button type="button" class="danger small-btn" onclick="clearCart()">تصفير السلة</button>
             <button type="button" class="primary small-btn" onclick="submitCustomerOrder()">إرسال الطلب</button>
           </div>
         </div>
       </div>
 
+      <!-- شريط البحث مع الصوت والباركود -->
       <div class="card">
         <label class="field-label" for="searchInput">بحث</label>
-        <input id="searchInput" type="text" placeholder="بحث باسم الصنف أو الوصف أو الباركود..." oninput="renderItems()" />
+        <div class="search-row">
+          <input id="searchInput" type="text" placeholder="بحث باسم الصنف أو الوصف أو الباركود..." oninput="renderItems()" />
+          <button type="button" class="outline small-btn" onclick="startVoiceSearch()" title="بحث بالصوت">🎤</button>
+          <button type="button" class="outline small-btn" onclick="openBarcodeScanner()" title="مسح الباركود بالكاميرا">📷</button>
+        </div>
         <div class="grid-2" style="margin-bottom:0;">
           <div>
             <label class="field-label" for="filterCategory">تصفية حسب القسم</label>
@@ -680,6 +749,18 @@
       <div id="itemsContainer" class="items-grid"></div>
     </section>
   </main>
+
+  <!-- نافذة مسح الباركود بالكاميرا -->
+  <div id="barcodeModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">مسح الباركود بالكاميرا</h3>
+        <button type="button" class="outline small-btn" onclick="closeBarcodeScanner()">إغلاق</button>
+      </div>
+      <video id="barcodeVideo" playsinline autoplay muted></video>
+      <p id="barcodeStatus" class="muted" style="margin:8px 0 0;">وجّه الكاميرا نحو رمز الباركود...</p>
+    </div>
+  </div>
 
   <!-- نوافذ المحرر والزبون -->
   <div id="sheetModal" class="modal-backdrop">
@@ -711,9 +792,9 @@
 
       <div class="grid-2">
         <div>
-          <label class="field-label" for="newCustomerCode">رمز الدخول (4 أحرف)</label>
+          <label class="field-label" for="newCustomerCode">رمز الدخول (4 أرقام)</label>
           <div style="display:flex;gap:6px;align-items:center;">
-            <input id="newCustomerCode" type="text" maxlength="4" dir="ltr" placeholder="مثال: A101" style="margin-bottom:0;" />
+            <input id="newCustomerCode" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="مثال: 4829" style="margin-bottom:0;" />
             <button type="button" class="outline small-btn" onclick="generateEditorCustomerCode()">توليد</button>
           </div>
         </div>
@@ -744,11 +825,15 @@
   <div id="cartModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">تفاصيل الطلب الحالي</h3>
+        <h3 class="modal-title">تفاصيل سلة المشتريات</h3>
         <button type="button" class="outline small-btn" onclick="closeModal('cartModal')">إغلاق</button>
       </div>
       <div id="cartModalBody"></div>
-      <button type="button" class="primary" style="width:100%;margin-top:10px;" onclick="submitCustomerOrder()">تأكيد وإرسال الطلب</button>
+      <div class="grid-2" style="margin-top:10px;">
+        <button type="button" class="navy" onclick="copyOrderToClipboard()">نسخ الطلب</button>
+        <button type="button" class="danger" onclick="clearCart(); closeModal('cartModal');">تصفير السلة</button>
+      </div>
+      <button type="button" class="primary" style="width:100%;margin-top:8px;" onclick="submitCustomerOrder()">تأكيد وإرسال الطلب</button>
     </div>
   </div>
 
@@ -789,6 +874,8 @@
   </div>
 
   <script>
+    const APP_VERSION = "2.1";
+    const APP_UPDATED_AT = "2027-01-01";
     const EDITOR_CODE = "fuoad070";
     const EDITOR_SHORT_CODE = "F070";
     const DEFAULT_WHATSAPP = "963936998370";
@@ -800,8 +887,7 @@
       customers: "makhzan_customers_v1",
       orders: "makhzan_orders_v1",
       session: "makhzan_session_v1",
-      sheetUrl: "makhzan_sheet_url_v1",
-      pendingOtp: "makhzan_pending_otp_v1"
+      sheetUrl: "makhzan_sheet_url_v1"
     };
 
     let items = [];
@@ -815,6 +901,8 @@
     let sheetUrl = "";
     let editingItemId = null;
     let draftImages = [];
+    let barcodeStream = null;
+    let barcodeScanActive = false;
 
     function escapeHtml(str) {
       return String(str || "")
@@ -827,9 +915,7 @@
 
     function normalizePhoneNumber(phone) {
       let digits = String(phone || "").replace(/\D/g, "");
-      if (digits.startsWith("00")) {
-        digits = digits.slice(2);
-      }
+      if (digits.startsWith("00")) digits = digits.slice(2);
       if (digits.startsWith("09") && digits.length === 10) {
         digits = "963" + digits.slice(1);
       }
@@ -853,7 +939,6 @@
     }
 
     function loadInitialData() {
-      localStorage.removeItem(STORAGE_KEYS.session);
       try {
         items = (JSON.parse(localStorage.getItem(STORAGE_KEYS.items) || "[]") || []).map(normalizeItem);
         categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.categories) || '["عام"]');
@@ -862,6 +947,15 @@
         customers = JSON.parse(localStorage.getItem(STORAGE_KEYS.customers) || "[]");
         orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]");
         sheetUrl = localStorage.getItem(STORAGE_KEYS.sheetUrl) || "";
+
+        // حفظ جلسة الزبون تلقائياً، بينما جلسة المحرر مؤقتة
+        const savedSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || "null");
+        if (savedSession && savedSession.role === "customer") {
+          currentSession = savedSession;
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.session);
+          currentSession = null;
+        }
       } catch (e) {
         items = [];
         categories = ["عام"];
@@ -870,6 +964,7 @@
         customers = [];
         orders = [];
         sheetUrl = "";
+        currentSession = null;
       }
 
       if (!Array.isArray(categories) || !categories.length) categories = ["عام"];
@@ -878,9 +973,10 @@
 
       const savedWa = localStorage.getItem("makhzan_editor_whatsapp");
       const waInput = document.getElementById("editorWhatsappInput");
-      if (waInput) {
-        waInput.value = savedWa || DEFAULT_WHATSAPP;
-      }
+      if (waInput) waInput.value = savedWa || DEFAULT_WHATSAPP;
+
+      const verEl = document.getElementById("appVersionNote");
+      if (verEl) verEl.textContent = `الإصدار: ${APP_VERSION} — ${APP_UPDATED_AT}`;
     }
 
     function saveAllLocal() {
@@ -897,6 +993,27 @@
       const label = document.getElementById("syncText");
       if (dot) dot.className = "dot " + (state || "");
       if (label) label.textContent = text || "";
+    }
+
+    async function checkAppUpdate() {
+      setSyncStatus("syncing", "جاري البحث عن آخر تحديث...");
+      try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) {
+            await reg.update();
+            if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          }
+        }
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        const sep = window.location.search ? "&" : "?";
+        window.location.replace(window.location.pathname + sep + "v=" + Date.now());
+      } catch (err) {
+        window.location.reload();
+      }
     }
 
     async function pushToCloud(actionName = "syncAll") {
@@ -1010,47 +1127,16 @@
       return normalizePhoneNumber(saved || DEFAULT_WHATSAPP);
     }
 
-    function generateFourCharOtp() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "";
-      for (let i = 0; i < 4; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      return code;
+    function generateFourDigitOtp() {
+      return String(Math.floor(1000 + Math.random() * 9000));
     }
 
-    function extractCodeFromCurrentUrl() {
-      const params = new URLSearchParams(window.location.search || "");
-      let code = params.get("code") || params.get("otp") || "";
-      if (!code && window.location.hash) {
-        const hashStr = window.location.hash.replace(/^#/, "");
-        const hashParams = new URLSearchParams(hashStr.includes("=") ? hashStr : ("code=" + hashStr));
-        code = hashParams.get("code") || hashParams.get("otp") || "";
-      }
-      return String(code || "").trim().slice(0, 4);
-    }
-
-    function applyAutoFilledCodeFromUrl() {
-      const urlCode = extractCodeFromCurrentUrl();
-      if (!urlCode) return;
-      const codeInput = document.getElementById("fourCharCodeInput");
-      const statusLine = document.getElementById("codeStatusLine");
-      if (codeInput) {
-        codeInput.value = urlCode;
-      }
-      if (statusLine) {
-        statusLine.textContent = "تمت تعبئة الرمز تلقائياً، جاري التحقق...";
-      }
-      handleFourCharAutoLogin(urlCode);
-    }
-
-    function buildWhatsappManualMessage(customerName, customerPhone, code) {
+    function buildWhatsappCustomerMessage(customerName, code) {
       const baseAppUrl = window.location.origin + window.location.pathname;
-      const autoLoginLink = `${baseAppUrl}?code=${encodeURIComponent(code)}`;
       return (
-        `مرحباً ${customerName}، رمز الدخول الخاص بك في مخزن الرحمن هو: ${code}\n` +
-        `رقم الموبايل: ${customerPhone}\n` +
-        `رابط الدخول التلقائي: ${autoLoginLink}`
+        `مرحباً ${customerName}\n` +
+        `رمز الدخول الخاص بك إلى مخزن الرحمن هو: ${code}\n` +
+        `رابط الموقع: ${baseAppUrl}`
       );
     }
 
@@ -1063,31 +1149,16 @@
         return;
       }
 
-      const generatedOtp = generateFourCharOtp();
-      const otpRecord = {
-        name: nameVal,
-        phone: phoneVal,
-        code: generatedOtp,
-        createdAt: Date.now()
-      };
-      localStorage.setItem("makhzan_last_requester", JSON.stringify({ name: nameVal, phone: phoneVal }));
-      localStorage.setItem(STORAGE_KEYS.pendingOtp, JSON.stringify(otpRecord));
-
-      const codeBox = document.getElementById("fourCharCodeBox");
-      const codeInput = document.getElementById("fourCharCodeInput");
       const statusLine = document.getElementById("codeStatusLine");
-      if (codeBox) codeBox.classList.remove("hidden");
       if (statusLine) {
-        statusLine.textContent = `تم تجهيز الرمز (${generatedOtp}) للإرسال اليدوي عبر واتساب...`;
-      }
-      if (codeInput) {
-        codeInput.value = "";
-        codeInput.focus();
+        statusLine.textContent = "تم فتح واتساب لإرسال طلب الرمز إلى المحرر...";
       }
 
-      const targetWhatsapp = normalizePhoneNumber(phoneVal) || getActiveWhatsappNumber();
-      const msg = encodeURIComponent(buildWhatsappManualMessage(nameVal, phoneVal, generatedOtp));
-      window.open("https://wa.me/" + targetWhatsapp + "?text=" + msg, "_blank");
+      const editorWhatsapp = getActiveWhatsappNumber();
+      const msg = encodeURIComponent(
+        `طلب رمز دخول لمخزن الرحمن\nالاسم: ${nameVal}\nرقم الموبايل: ${phoneVal}`
+      );
+      window.open("https://wa.me/" + editorWhatsapp + "?text=" + msg, "_blank");
     }
 
     function completeLoginSession(sessionObj) {
@@ -1104,9 +1175,6 @@
       const clean = String(rawVal || "").trim();
       const upperClean = clean.toUpperCase();
       const statusLine = document.getElementById("codeStatusLine");
-      const reqData = JSON.parse(localStorage.getItem("makhzan_last_requester") || "null") || {};
-      const pendingOtp = JSON.parse(localStorage.getItem(STORAGE_KEYS.pendingOtp) || "null");
-      const reqName = (document.getElementById("requesterNameInput").value || "").trim() || reqData.name || "زبون";
 
       if (clean.toLowerCase() === EDITOR_CODE || upperClean === EDITOR_SHORT_CODE) {
         completeLoginSession({
@@ -1118,33 +1186,22 @@
         return;
       }
 
-      if (clean.length === 4) {
-        const foundCustomer = customers.find(c => String(c.code || "").trim().toUpperCase() === upperClean);
+      if (/^\d{4}$/.test(clean)) {
+        const foundCustomer = customers.find(c => String(c.code || "").trim() === clean);
         if (foundCustomer) {
           completeLoginSession({
             role: "customer",
-            name: foundCustomer.name || reqName,
+            name: foundCustomer.name || "زبون",
             code: foundCustomer.code,
             tier: foundCustomer.tier === "wholesale" ? "wholesale" : "retail"
           });
           return;
         }
-
-        if (pendingOtp && String(pendingOtp.code || "").toUpperCase() === upperClean) {
-          completeLoginSession({
-            role: "customer",
-            name: pendingOtp.name || reqName,
-            code: upperClean,
-            tier: "retail"
-          });
-          return;
-        }
-
         if (statusLine) {
-          statusLine.textContent = "الرمز غير مطابق، تأكد من الرمز أو اطلب إرساله عبر واتساب.";
+          statusLine.textContent = "الرمز غير مسجل، تأكد من الرقم أو اطلبه من المحرر.";
         }
       } else if (statusLine) {
-        statusLine.textContent = `أدخل الرمز المكون من 4 أحرف (${clean.length}/4)`;
+        statusLine.textContent = `أدخل رمز الدخول المكون من 4 أرقام (${clean.length}/4)`;
       }
     }
 
@@ -1197,7 +1254,6 @@
     function updateBadges() {
       const dCust = document.getElementById("drawerCustomersCount");
       const dOrd = document.getElementById("drawerOrdersCount");
-
       if (dCust) dCust.textContent = String(customers.length);
       if (dOrd) dOrd.textContent = String(orders.length);
     }
@@ -1209,15 +1265,9 @@
       const fCat = document.getElementById("filterCategory");
       const fSup = document.getElementById("filterSupplier");
 
-      if (catSel) {
-        catSel.innerHTML = categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-      }
-      if (supSel) {
-        supSel.innerHTML = suppliers.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-      }
-      if (unitSel) {
-        unitSel.innerHTML = units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
-      }
+      if (catSel) catSel.innerHTML = categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (supSel) supSel.innerHTML = suppliers.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      if (unitSel) unitSel.innerHTML = units.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
       if (fCat) {
         const prev = fCat.value;
         fCat.innerHTML = `<option value="">كل الأقسام</option>` + categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
@@ -1228,6 +1278,73 @@
         fSup.innerHTML = `<option value="">كل الموردين</option>` + suppliers.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
         if (suppliers.includes(prev)) fSup.value = prev;
       }
+    }
+
+    function startVoiceSearch() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("متصفحك لا يدعم البحث بالصوت.");
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = "ar-SY";
+      recognition.interimResults = false;
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript || "";
+        const input = document.getElementById("searchInput");
+        if (input) {
+          input.value = transcript.trim();
+          renderItems();
+        }
+      };
+      recognition.onerror = () => alert("تعذر التقاط الصوت، تأكد من صلاحية الميكروفون.");
+      recognition.start();
+    }
+
+    async function openBarcodeScanner() {
+      const video = document.getElementById("barcodeVideo");
+      const status = document.getElementById("barcodeStatus");
+      openModal("barcodeModal");
+
+      if (!("BarcodeDetector" in window)) {
+        status.textContent = "متصفحك لا يدعم مسح الباركود التلقائي بالكاميرا؛ يمكنك كتابة الرمز في خانة البحث.";
+        return;
+      }
+
+      try {
+        barcodeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        video.srcObject = barcodeStream;
+        const detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "code_128", "code_39", "qr_code"] });
+        barcodeScanActive = true;
+        status.textContent = "وجّه الكاميرا نحو رمز الباركود...";
+
+        const scanLoop = async () => {
+          if (!barcodeScanActive) return;
+          try {
+            const barcodes = await detector.detect(video);
+            if (barcodes && barcodes.length) {
+              const code = barcodes[0].rawValue;
+              document.getElementById("searchInput").value = code;
+              renderItems();
+              closeBarcodeScanner();
+              return;
+            }
+          } catch (e) {}
+          requestAnimationFrame(scanLoop);
+        };
+        requestAnimationFrame(scanLoop);
+      } catch (err) {
+        status.textContent = "تعذر فتح الكاميرا، تأكد من منح الإذن للمتصفح.";
+      }
+    }
+
+    function closeBarcodeScanner() {
+      barcodeScanActive = false;
+      if (barcodeStream) {
+        barcodeStream.getTracks().forEach(t => t.stop());
+        barcodeStream = null;
+      }
+      closeModal("barcodeModal");
     }
 
     function openNewItemForm() {
@@ -1292,9 +1409,7 @@
         reader.onload = e => {
           draftImages.push(e.target.result);
           loaded++;
-          if (loaded === files.length) {
-            renderDraftImages();
-          }
+          if (loaded === files.length) renderDraftImages();
         };
         reader.readAsDataURL(file);
       });
@@ -1325,29 +1440,13 @@
       if (editingItemId) {
         items = items.map(it => it.id === editingItemId ? {
           ...it,
-          name,
-          barcode,
-          category,
-          supplier,
-          unit,
-          cost,
-          retailPrice,
-          wholesalePrice,
-          desc,
+          name, barcode, category, supplier, unit, cost, retailPrice, wholesalePrice, desc,
           images: draftImages.slice(0, 3)
         } : it);
       } else {
         items.unshift({
           id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          name,
-          barcode,
-          category,
-          supplier,
-          unit,
-          cost,
-          retailPrice,
-          wholesalePrice,
-          desc,
+          name, barcode, category, supplier, unit, cost, retailPrice, wholesalePrice, desc,
           images: draftImages.slice(0, 3)
         });
       }
@@ -1367,9 +1466,7 @@
     function generateItemBarcode() {
       const randPart = Math.floor(100000 + Math.random() * 900000);
       const input = document.getElementById("itemBarcode");
-      if (input) {
-        input.value = `MR-${randPart}`;
-      }
+      if (input) input.value = `MR-${randPart}`;
     }
 
     function getCustomerItemPrice(item) {
@@ -1377,6 +1474,11 @@
         return Number(item.wholesalePrice);
       }
       return Number(item.retailPrice) || 0;
+    }
+
+    function getCartItemQty(itemId) {
+      const found = cart.find(c => c.id === itemId);
+      return found ? found.qty : 0;
     }
 
     function renderItems() {
@@ -1416,8 +1518,9 @@
           ? `<span class="info-pill">باركود: <b dir="ltr">${escapeHtml(item.barcode)}</b></span>`
           : "";
 
-        const actionHtml = isEditor
-          ? `
+        let actionHtml = "";
+        if (isEditor) {
+          actionHtml = `
             <div class="editor-details">
               <div><strong>التكلفة:</strong> ${Number(item.cost || 0).toFixed(2)} | <strong>مفرق:</strong> ${Number(item.retailPrice || 0).toFixed(2)} | <strong>جملة:</strong> ${Number(item.wholesalePrice || 0).toFixed(2)}</div>
               <div><strong>المورد:</strong> ${escapeHtml(item.supplier)}</div>
@@ -1426,10 +1529,21 @@
                 <button type="button" class="danger small-btn" onclick="deleteItem('${escapeHtml(item.id)}')">حذف</button>
               </div>
             </div>
-          `
-          : `
-            <button type="button" class="primary small-btn" style="width:100%;" onclick="addToCart('${escapeHtml(item.id)}')">إضافة إلى الطلب</button>
           `;
+        } else {
+          const qty = getCartItemQty(item.id);
+          if (qty > 0) {
+            actionHtml = `
+              <div class="qty-control">
+                <button type="button" class="primary" onclick="updateItemCartQty('${escapeHtml(item.id)}', 1)">+</button>
+                <span class="qty-value">${qty}</span>
+                <button type="button" class="outline" onclick="updateItemCartQty('${escapeHtml(item.id)}', -1)">-</button>
+              </div>
+            `;
+          } else {
+            actionHtml = `<button type="button" class="primary small-btn" style="width:100%;" onclick="updateItemCartQty('${escapeHtml(item.id)}', 1)">إضافة إلى الطلب</button>`;
+          }
+        }
 
         return `
           <article class="item-card">
@@ -1452,31 +1566,70 @@
       }).join("");
     }
 
-    function addToCart(itemId) {
+    function updateItemCartQty(itemId, delta) {
       const item = items.find(i => i.id === itemId);
       if (!item) return;
-      const existing = cart.find(c => c.id === item.id);
-      if (existing) {
-        existing.qty += 1;
-      } else {
+      const idx = cart.findIndex(c => c.id === itemId);
+      if (idx === -1 && delta > 0) {
         cart.push({
           id: item.id,
           name: item.name,
           unit: item.unit,
           price: getCustomerItemPrice(item),
-          qty: 1
+          qty: delta
         });
+      } else if (idx !== -1) {
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
       }
       renderCartBar();
+      renderItems();
+    }
+
+    function clearCart() {
+      if (!cart.length) return;
+      if (!confirm("هل تريد تصفير سلة المشتريات بالكامل؟")) return;
+      cart = [];
+      renderCartBar();
+      renderItems();
     }
 
     function renderCartBar() {
+      const uniqueEl = document.getElementById("cartUniqueCount");
       const countEl = document.getElementById("cartItemsCount");
       const totalEl = document.getElementById("cartTotalAmount");
       const totalQty = cart.reduce((sum, c) => sum + c.qty, 0);
       const totalAmt = cart.reduce((sum, c) => sum + c.qty * c.price, 0);
+      if (uniqueEl) uniqueEl.textContent = String(cart.length);
       if (countEl) countEl.textContent = String(totalQty);
       if (totalEl) totalEl.textContent = totalAmt.toFixed(2);
+    }
+
+    function buildOrderPlainText() {
+      const totalAmt = cart.reduce((sum, c) => sum + c.qty * c.price, 0);
+      const customerName = (currentSession && currentSession.name) || "زبون";
+      const customerCode = (currentSession && currentSession.code) || "";
+      const lines = cart.map(c => `- ${c.name} (${c.qty} ${c.unit}) = ${(c.qty * c.price).toFixed(2)}`);
+      return (
+        `طلب جديد من مخزن الرحمن\n` +
+        `الزبون: ${customerName} (${customerCode})\n` +
+        lines.join("\n") +
+        `\nالإجمالي: ${totalAmt.toFixed(2)}`
+      );
+    }
+
+    async function copyOrderToClipboard() {
+      if (!cart.length) {
+        alert("السلة فارغة حالياً.");
+        return;
+      }
+      const text = buildOrderPlainText();
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("تم نسخ تفاصيل الطلب إلى الحافظة.");
+      } catch (e) {
+        prompt("انسخ نص الطلب يدوياً:", text);
+      }
     }
 
     function openCartModal() {
@@ -1503,10 +1656,9 @@
     function changeCartQty(index, delta) {
       if (!cart[index]) return;
       cart[index].qty += delta;
-      if (cart[index].qty <= 0) {
-        cart.splice(index, 1);
-      }
+      if (cart[index].qty <= 0) cart.splice(index, 1);
       renderCartBar();
+      renderItems();
       openCartModal();
     }
 
@@ -1529,15 +1681,10 @@
       orders.unshift(orderObj);
       saveAndSync("newOrder");
 
-      const lines = cart.map(c => `- ${c.name} (${c.qty} ${c.unit}) = ${(c.qty * c.price).toFixed(2)}`);
-      const msg = encodeURIComponent(
-        `طلب جديد من مخزن الرحمن\nالزبون: ${orderObj.customerName} (${orderObj.customerCode})\n` +
-        lines.join("\n") +
-        `\nالإجمالي: ${totalAmt.toFixed(2)}`
-      );
-
+      const msg = encodeURIComponent(buildOrderPlainText());
       cart = [];
       renderCartBar();
+      renderItems();
       closeModal("cartModal");
       alert("تم حفظ طلبك بنجاح.");
 
@@ -1563,8 +1710,7 @@
     }
 
     function saveSheetUrl() {
-      const val = (document.getElementById("sheetWebAppUrl").value || "").trim();
-      sheetUrl = val;
+      sheetUrl = (document.getElementById("sheetWebAppUrl").value || "").trim();
       localStorage.setItem(STORAGE_KEYS.sheetUrl, sheetUrl);
       closeModal("sheetModal");
       syncFromCloud();
@@ -1613,9 +1759,8 @@
     }
 
     function generateEditorCustomerCode() {
-      const code = generateFourCharOtp();
       const input = document.getElementById("newCustomerCode");
-      if (input) input.value = code;
+      if (input) input.value = generateFourDigitOtp();
     }
 
     function sendCustomerCodeViaWhatsapp(customerId) {
@@ -1626,7 +1771,7 @@
         alert("يرجى إضافة رقم واتساب لهذا الزبون أولاً.");
         return;
       }
-      const msg = encodeURIComponent(buildWhatsappManualMessage(cust.name, cust.phone, cust.code));
+      const msg = encodeURIComponent(buildWhatsappCustomerMessage(cust.name, cust.code));
       window.open("https://wa.me/" + cleanPhone + "?text=" + msg, "_blank");
     }
 
@@ -1638,19 +1783,19 @@
     function addCustomer() {
       const name = (document.getElementById("newCustomerName").value || "").trim();
       const phone = (document.getElementById("newCustomerPhone").value || "").trim();
-      const code = (document.getElementById("newCustomerCode").value || "").trim().toUpperCase();
+      const code = (document.getElementById("newCustomerCode").value || "").trim();
       const tier = document.getElementById("newCustomerTier").value || "retail";
-      if (!name || !code) {
-        alert("يرجى إدخال اسم الزبون ورمز الدخول.");
+
+      if (!name || !/^\d{4}$/.test(code)) {
+        alert("يرجى إدخال اسم الزبون ورمز مكون من 4 أرقام فقط.");
         return;
       }
+
       customers.unshift({
         id: "cust_" + Date.now(),
-        name,
-        phone,
-        code,
-        tier
+        name, phone, code, tier
       });
+
       document.getElementById("newCustomerName").value = "";
       document.getElementById("newCustomerPhone").value = "";
       document.getElementById("newCustomerCode").value = "";
@@ -1707,13 +1852,9 @@
     function exportBackup() {
       const payload = {
         app: "makhzan-alrahman",
+        version: APP_VERSION,
         exportedAt: new Date().toISOString(),
-        items,
-        categories,
-        suppliers,
-        units,
-        customers,
-        orders
+        items, categories, suppliers, units, customers, orders
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -1762,7 +1903,6 @@
 
     loadInitialData();
     applySessionUI();
-    applyAutoFilledCodeFromUrl();
     if (navigator.onLine) {
       syncFromCloud();
     } else {
