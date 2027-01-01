@@ -41,6 +41,29 @@
       min-height: 100vh;
     }
 
+    body.editor-theme {
+      --navy-dark: #071426;
+      --navy-mid: #18345a;
+      --navy-card: #10213a;
+      --navy-input: #091629;
+      --accent: #d4af37;
+      --accent-dark: #b58d1c;
+      --border: rgba(212, 175, 55, 0.24);
+      background: linear-gradient(180deg, #071426 0%, #10213a 100%);
+    }
+
+    .editor-theme .app-header {
+      background: linear-gradient(135deg, #050d19, #18345a);
+    }
+
+    .editor-theme .role-badge {
+      color: #071426;
+    }
+
+    .editor-theme .brand-sub {
+      color: #e8c85b;
+    }
+
     .app-header {
       background: linear-gradient(135deg, #07101d, #18345c);
       color: #fff;
@@ -569,6 +592,49 @@
       max-height: 260px;
       object-fit: cover;
     }
+
+    .editor-theme button:not(.danger) {
+      border-radius: 11px;
+      font-weight: 800;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .editor-theme button.primary,
+    .editor-theme .btn-featured-add {
+      background: linear-gradient(135deg, #e8c85b, #d4af37);
+      border-color: #e8c85b;
+      color: #071426;
+      box-shadow: 0 3px 10px rgba(212, 175, 55, 0.2);
+    }
+
+    .editor-theme button.primary:hover,
+    .editor-theme .btn-featured-add:hover {
+      background: linear-gradient(135deg, #d4af37, #b58d1c);
+      border-color: #d4af37;
+      color: #071426;
+    }
+
+    .editor-theme button.navy,
+    .editor-theme .menu-trigger-btn {
+      background: linear-gradient(135deg, #18345a, #10213a);
+      border-color: rgba(212, 175, 55, 0.48);
+      color: #f1d36b;
+    }
+
+    .editor-theme button.outline {
+      background: #091629;
+      border-color: rgba(212, 175, 55, 0.48);
+      color: #f4df9b;
+    }
+
+    .editor-theme button:not(.danger):hover {
+      transform: translateY(-1px);
+    }
+
+    .editor-theme button:not(.danger):focus-visible {
+      outline: 2px solid #f1d36b;
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body>
@@ -601,6 +667,7 @@
     <section id="loginScreen" class="card">
       <h2 class="modal-title" style="border:none;padding:0;margin-bottom:6px;">مخزن الرحمن</h2>
       <p class="muted" style="margin-top:0;">أدخل رمز الدخول الرقمي (4 أرقام) الذي وصلك عبر واتساب، أو اطلب الرمز من المحرر بإدخال الاسم ورقم الموبايل ثم الضغط على موافق.</p>
+      <button type="button" class="primary" style="width:100%;margin-bottom:14px;" onclick="startGuestShopping()">تسوق كزائر</button>
 
       <div id="fourCharCodeBox" class="list-row" style="border-color:var(--accent);padding:12px;margin-bottom:14px;">
         <label class="field-label" for="fourCharCodeInput" style="color:#fbbf24;">رمز الدخول (4 أرقام)</label>
@@ -633,18 +700,17 @@
             <button type="button" class="outline" onclick="triggerImportBackup(); closeTopActionDrawer();">استيراد نسخة</button>
             <button type="button" class="outline" onclick="openCustomersModal(); closeTopActionDrawer();">إدارة الزبائن والرموز (<span id="drawerCustomersCount">0</span>)</button>
             <button type="button" class="outline" onclick="openOrdersModal(); closeTopActionDrawer();">طلبات الزبائن (<span id="drawerOrdersCount">0</span>)</button>
+            <div style="padding:8px;background:var(--navy-input);border:1px solid var(--border);border-radius:8px;">
+              <label class="field-label" for="editorWhatsappInput">رقم الواتساب للتواصل والطلبات</label>
+              <input id="editorWhatsappInput" type="text" dir="ltr" placeholder="مثال: 963936998370" oninput="updateEditorWhatsapp(this.value)" />
+            </div>
             <div class="version-note" id="appVersionNote">الإصدار: 2.1 — 2027-01-01</div>
           </div>
         </div>
 
-        <div class="card" style="margin-bottom:10px;padding:12px;background:var(--navy-input);">
-          <label class="field-label" for="editorWhatsappInput">رقم الواتساب للتواصل والطلبات</label>
-          <input id="editorWhatsappInput" type="text" dir="ltr" placeholder="مثال: 963936998370" oninput="updateEditorWhatsapp(this.value)" />
-        </div>
-
         <button type="button" class="navy stack-btn" onclick="openUnitModal()">+ إضافة وحدة</button>
-        <button type="button" class="navy stack-btn" onclick="openSupplierModal()">+ إضافة مورد</button>
         <button type="button" class="navy stack-btn" onclick="openCategoryModal()">+ إضافة قسم مواد</button>
+        <button type="button" class="navy stack-btn" onclick="openSupplierModal()">+ إضافة مورد</button>
         <button type="button" class="btn-featured-add" onclick="openNewItemForm()">+ إضافة صنف</button>
 
         <input id="importFileInput" type="file" accept="application/json,.json" class="hidden" onchange="importBackup(event)" />
@@ -874,7 +940,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "2.1";
+    const APP_VERSION = "2.2";
     const APP_UPDATED_AT = "2027-01-01";
     const EDITOR_CODE = "fuoad070";
     const EDITOR_SHORT_CODE = "F070";
@@ -1171,6 +1237,15 @@
       applySessionUI();
     }
 
+    function startGuestShopping() {
+      completeLoginSession({
+        role: "customer",
+        name: "زائر",
+        code: "",
+        tier: "retail"
+      });
+    }
+
     function handleFourCharAutoLogin(rawVal) {
       const clean = String(rawVal || "").trim();
       const upperClean = clean.toUpperCase();
@@ -1224,12 +1299,14 @@
       const customerCartBar = document.getElementById("customerCartBar");
 
       if (!currentSession) {
+        document.body.classList.remove("editor-theme");
         loginScreen.classList.remove("hidden");
         mainAppScreen.classList.add("hidden");
         sessionHeaderBox.classList.add("hidden");
         return;
       }
 
+      document.body.classList.toggle("editor-theme", currentSession.role === "editor");
       loginScreen.classList.add("hidden");
       mainAppScreen.classList.remove("hidden");
       sessionHeaderBox.classList.remove("hidden");
@@ -1612,7 +1689,7 @@
       const lines = cart.map(c => `- ${c.name} (${c.qty} ${c.unit}) = ${(c.qty * c.price).toFixed(2)}`);
       return (
         `طلب جديد من مخزن الرحمن\n` +
-        `الزبون: ${customerName} (${customerCode})\n` +
+        `الزبون: ${customerName}${customerCode ? ` (${customerCode})` : ""}\n` +
         lines.join("\n") +
         `\nالإجمالي: ${totalAmt.toFixed(2)}`
       );
@@ -1838,7 +1915,7 @@
       } else {
         box.innerHTML = orders.map(o => `
           <div class="list-row">
-            <div><strong>${escapeHtml(o.id)}</strong> — ${escapeHtml(o.customerName)} (<span dir="ltr">${escapeHtml(o.customerCode)}</span>)</div>
+            <div><strong>${escapeHtml(o.id)}</strong> — ${escapeHtml(o.customerName)}${o.customerCode ? ` (<span dir="ltr">${escapeHtml(o.customerCode)}</span>)` : ""}</div>
             <div class="muted">${escapeHtml(o.createdAt)} | الإجمالي: ${Number(o.total || 0).toFixed(2)}</div>
             <ul style="margin:6px 0 0;padding-right:18px;font-size:13px;">
               ${(o.items || []).map(i => `<li>${escapeHtml(i.name)} × ${i.qty} ${escapeHtml(i.unit || "")}</li>`).join("")}
