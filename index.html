@@ -608,10 +608,18 @@
       <div id="syncMeta" class="muted">محلي + سحابي</div>
     </div>
 
-    <!-- الشاشة الرئيسية: الاسم + رقم الموبايل + موافق + نافذة الكود (4 أحرف) -->
+    <!-- الشاشة الرئيسية: دخول سريع عبر خانة الكود + نموذج طلب الكود للزبون -->
     <section id="loginScreen" class="card">
       <h2 class="modal-title" style="border:none;padding:0;margin-bottom:6px;">مخزن الرحمن</h2>
-      <p class="muted" style="margin-top:0;">أدخل الاسم ورقم الموبايل ثم اضغط موافق لطلب رمز الدخول، وعند وصول الكود المكون من 4 أحرف أدخله ليدخل تلقائياً.</p>
+      <p class="muted" style="margin-top:0;">للدخول السريع اكتب الكود (4 أحرف) مباشرة في خانة الكود، أو أدخل الاسم ورقم الموبايل واضغط موافق لطلب رمز الدخول.</p>
+
+      <!-- نافذة الكود المكون من 4 أحرف ظاهرة مباشرة للدخول السريع -->
+      <div id="fourCharCodeBox" class="list-row" style="border-color:var(--accent);padding:12px;margin-bottom:14px;">
+        <label class="field-label" for="fourCharCodeInput" style="color:#fbbf24;">الكود (4 أحرف)</label>
+        <input id="fourCharCodeInput" class="code-4-input" type="text" maxlength="4" placeholder="XXXX" oninput="handleFourCharAutoLogin(this.value)" />
+        <p id="codeStatusLine" class="code-status-line">جار إرسال الكود إليك...</p>
+        <p class="code-support-line">إذا لم تصل الرسالة الرجاء الاتصال <span dir="ltr">0936998370</span></p>
+      </div>
 
       <!-- الاسم -->
       <label class="field-label" for="requesterNameInput">الاسم</label>
@@ -622,15 +630,7 @@
       <input id="requesterPhoneInput" type="tel" dir="ltr" placeholder="09XXXXXXXX" />
 
       <!-- زر موافق -->
-      <button type="button" class="primary" style="width:100%;margin-bottom:12px;" onclick="submitCodeRequest()">موافق</button>
-
-      <!-- نافذة الكود المكون من 4 أحرف -->
-      <div id="fourCharCodeBox" class="list-row hidden" style="border-color:var(--accent);padding:12px;">
-        <label class="field-label" for="fourCharCodeInput" style="color:#fbbf24;">الكود (4 أحرف)</label>
-        <input id="fourCharCodeInput" class="code-4-input" type="text" maxlength="4" placeholder="XXXX" oninput="handleFourCharAutoLogin(this.value)" />
-        <p id="codeStatusLine" class="code-status-line">جار إرسال الكود إليك...</p>
-        <p class="code-support-line">إذا لم تصل الرسالة الرجاء الاتصال <span dir="ltr">0936998370</span></p>
-      </div>
+      <button type="button" class="primary" style="width:100%;" onclick="submitCodeRequest()">موافق</button>
     </section>
 
     <!-- واجهة التطبيق الرئيسية بعد الدخول -->
@@ -963,6 +963,10 @@
         customers = JSON.parse(localStorage.getItem(STORAGE_KEYS.customers) || "[]");
         orders = JSON.parse(localStorage.getItem(STORAGE_KEYS.orders) || "[]");
         currentSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || "null");
+        if (currentSession && currentSession.role === "editor") {
+          currentSession = null;
+          localStorage.removeItem(STORAGE_KEYS.session);
+        }
         sheetUrl = localStorage.getItem(STORAGE_KEYS.sheetUrl) || "";
       } catch (e) {
         items = [];
@@ -1156,7 +1160,11 @@
 
     function completeLoginSession(sessionObj) {
       currentSession = sessionObj;
-      localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(currentSession));
+      if (sessionObj.role !== "editor") {
+        localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(currentSession));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.session);
+      }
       applySessionUI();
     }
 
@@ -1205,6 +1213,8 @@
       cart = [];
       localStorage.removeItem(STORAGE_KEYS.session);
       closeTopActionDrawer();
+      const codeInput = document.getElementById("fourCharCodeInput");
+      if (codeInput) codeInput.value = "";
       applySessionUI();
     }
 
