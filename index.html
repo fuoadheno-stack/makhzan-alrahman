@@ -345,6 +345,11 @@
       color: #fbbf24;
     }
 
+    .code-4-input::placeholder {
+      color: #cbd5e1;
+      opacity: 0.65;
+    }
+
     .code-status-line {
       margin: 4px 0 2px;
       font-size: 13px;
@@ -616,7 +621,7 @@
       <!-- نافذة الكود المكون من 4 أحرف ظاهرة مباشرة للدخول السريع -->
       <div id="fourCharCodeBox" class="list-row" style="border-color:var(--accent);padding:12px;margin-bottom:14px;">
         <label class="field-label" for="fourCharCodeInput" style="color:#fbbf24;">الكود (4 أحرف)</label>
-        <input id="fourCharCodeInput" class="code-4-input" type="text" maxlength="4" placeholder="XXXX" oninput="handleFourCharAutoLogin(this.value)" />
+        <input id="fourCharCodeInput" class="code-4-input" type="text" maxlength="4" placeholder="----" oninput="handleFourCharAutoLogin(this.value)" />
         <p id="codeStatusLine" class="code-status-line">جار إرسال الكود إليك...</p>
         <p class="code-support-line">إذا لم تصل الرسالة الرجاء الاتصال <span dir="ltr">0936998370</span></p>
       </div>
