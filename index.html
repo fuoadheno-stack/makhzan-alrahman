@@ -5,28 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مخزن الرحمن</title>
   <meta name="theme-color" content="#1B365D" />
-  <link id="pwa-manifest" rel="manifest" />
-  <script>
-    (function () {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#1B365D"/><rect x="16" y="16" width="160" height="160" rx="26" fill="none" stroke="#D97706" stroke-width="8"/><text x="96" y="114" text-anchor="middle" fill="#FFFFFF" font-size="68" font-family="sans-serif" font-weight="bold">مـر</text></svg>`;
-      const icon = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-      const manifest = {
-        name: "مخزن الرحمن",
-        short_name: "مخزن الرحمن",
-        start_url: "./",
-        scope: "./",
-        display: "standalone",
-        background_color: "#1B365D",
-        theme_color: "#1B365D",
-        icons: [
-          { src: icon, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
-          { src: icon, sizes: "512x512", type: "image/svg+xml", purpose: "any" }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-      document.getElementById("pwa-manifest").href = URL.createObjectURL(blob);
-    })();
-  </script>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="مخزن الرحمن" />
+
+  <link rel="manifest" href="/makhzan-alrahman/manifest.json" />
+  <link rel="icon" type="image/jpeg" href="/makhzan-alrahman/Screenshot_20270101_051936_com_whatsapp_ViewNewsletterProfilePhoto.jpg" />
+  <link rel="apple-touch-icon" href="/makhzan-alrahman/Screenshot_20270101_051936_com_whatsapp_ViewNewsletterProfilePhoto.jpg" />
+
   <style>
     :root {
       --navy: #1B365D;
@@ -344,6 +331,12 @@
   </main>
 
   <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/makhzan-alrahman/sw.js", { scope: "/makhzan-alrahman/" }).catch(() => {});
+      });
+    }
+
     const EDITOR_CODE = "fuoad070";
     const CUSTOMER_CODE = "M123";
     const STORAGE_KEY = "makhzan_alrahman_items_v2";
