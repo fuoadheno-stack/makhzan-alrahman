@@ -1205,6 +1205,15 @@
       <p class="muted" style="margin-top:0;">أدخل رمز الدخول الرقمي (4 أرقام) الذي وصلك عبر واتساب، أو اطلب الرمز من المحرر بإدخال الاسم ورقم الموبايل ثم الضغط على موافق.</p>
       <button type="button" class="primary" style="width:100%;margin-bottom:14px;" onclick="startGuestShopping()">تسوق كزائر</button>
 
+      <div class="list-row" style="border-color:var(--accent);padding:12px;margin-bottom:14px;">
+        <h3 style="margin:0 0 8px;font-size:15px;">دخول المحرر</h3>
+        <label class="field-label" for="editorEmailInput">البريد الإلكتروني</label>
+        <input id="editorEmailInput" type="email" autocomplete="username" dir="ltr" placeholder="editor@example.com" />
+        <label class="field-label" for="editorPasswordInput">كلمة المرور</label>
+        <input id="editorPasswordInput" type="password" autocomplete="current-password" />
+        <button id="editorLoginButton" type="button" class="primary" style="width:100%;" onclick="loginEditor()">تسجيل دخول المحرر</button>
+      </div>
+
       <div id="fourCharCodeBox" class="list-row" style="border-color:var(--accent);padding:12px;margin-bottom:14px;">
         <label class="field-label" for="fourCharCodeInput" style="color:#fbbf24;">رمز الدخول (4 أرقام)</label>
         <input id="fourCharCodeInput" class="code-4-input" type="text" maxlength="4" autocomplete="one-time-code" placeholder="----" oninput="handleFourCharAutoLogin(this.value)" />
@@ -1489,10 +1498,8 @@
   </div>
 
   <script>
-    const APP_VERSION = "2.6";
+    const APP_VERSION = "2.7";
     const APP_UPDATED_AT = "2027-01-01";
-    const EDITOR_CODE = "fuoad070";
-    const EDITOR_SHORT_CODE = "F070";
     const DEFAULT_WHATSAPP = "963936998370";
     const STORAGE_KEYS = {
       items: "makhzan_items_v1",
@@ -1503,8 +1510,11 @@
       orders: "makhzan_orders_v1",
       codeRequests: "makhzan_code_requests_v1",
       session: "makhzan_session_v1",
-      sheetUrl: "makhzan_sheet_url_v1"
+      sheetUrl: "makhzan_sheet_url_v1",
+      supabaseSession: "makhzan_supabase_session_v1"
     };
+    const SUPABASE_URL = "https://fitfhxhsohyjcliontyx.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_I3euW7HqNzKtCy4QDuhYhg_tScHpfj0";
 
     let items = [];
     let categories = [];
@@ -1636,35 +1646,118 @@
       }
     }
 
+    function toSupabaseProduct(item) {
+      return {
+        id: item.id,
+        name: item.name,
+        barcode: item.barcode,
+        category: item.category,
+        supplier: item.supplier,
+        unit: item.unit,
+        cost: item.cost,
+        retail_price: item.retailPrice,
+        wholesale_price: item.wholesalePrice,
+        description: item.desc,
+        images: item.images,
+        visible: true
+      };
+    }
+
+    function fromSupabaseProduct(product, editorView) {
+      return normalizeItem({
+        id: product.id,
+        name: product.name,
+        barcode: product.barcode,
+        category: product.category,
+        supplier: editorView ? product.supplier : "عام",
+        unit: product.unit,
+        cost: editorView ? product.cost : 0,
+        retailPrice: product.retail_price,
+        wholesalePrice: editorView ? product.wholesale_price : 0,
+        desc: product.description,
+        images: product.images
+      });
+    }
+
+    async function saveSupabaseProducts() {
+      const authSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.supabaseSession) || "null");
+      if (!authSession || !currentSession || currentSession.role !== "editor") return;
+      await supabaseRequest("rest/v1/rpc/save_editor_products", {
+        method: "POST",
+        accessToken: authSession.access_token,
+        body: { p_products: items.map(toSupabaseProduct) }
+      });
+    }
+
+    async function syncSupabaseProducts() {
+      const isEditor = currentSession && currentSession.role === "editor";
+      if (isEditor) {
+        const authSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.supabaseSession) || "null");
+        if (!authSession) throw new Error("جلسة المحرر منتهية؛ سجّل الدخول مجددًا.");
+        const remote = await supabaseRequest("rest/v1/rpc/get_editor_products", {
+          method: "POST",
+          accessToken: authSession.access_token,
+          body: {}
+        });
+        if (!Array.isArray(remote)) throw new Error("تعذر قراءة أصناف المحل من Supabase.");
+        if (!remote.length && items.length) {
+          await saveSupabaseProducts();
+          return;
+        }
+        items = remote.map(product => fromSupabaseProduct(product, true));
+      } else {
+        const remote = await supabaseRequest(
+          "rest/v1/store_catalog?select=id,name,category,unit,retail_price,description,images"
+        );
+        if (!Array.isArray(remote)) throw new Error("تعذر قراءة كتالوج المحل من Supabase.");
+        items = remote.map(product => fromSupabaseProduct(product, false));
+      }
+      if (items.length) {
+        categories = [...new Set(items.map(item => item.category).filter(Boolean))];
+        if (isEditor) {
+          suppliers = [...new Set(items.map(item => item.supplier).filter(Boolean))];
+          units = [...new Set(items.map(item => item.unit).filter(Boolean))];
+        }
+      }
+      saveAllLocal();
+      refreshSelectors();
+      renderItems();
+    }
+
     async function pushToCloud(actionName = "syncAll") {
       if (!navigator.onLine) {
         setSyncStatus("offline", "بدون نت (محفوظ محلياً)");
         return;
       }
-      if (!sheetUrl) {
-        setSyncStatus("online", "محلي");
-        return;
-      }
       try {
-        setSyncStatus("syncing", "جاري المزامنة مع Google Sheets...");
-        await fetch(sheetUrl, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: actionName,
-            items,
-            categories,
-            suppliers,
-            units,
-            customers,
-            orders,
-            codeRequests
-          })
-        });
-        setSyncStatus("online", "متزامن مع Google Sheets");
+        if (currentSession && currentSession.role === "editor") {
+          setSyncStatus("syncing", "جاري حفظ الأصناف بأمان...");
+          await saveSupabaseProducts();
+        }
+        if (sheetUrl) {
+          setSyncStatus("syncing", "جاري المزامنة مع Google Sheets...");
+          await fetch(sheetUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: actionName,
+              items,
+              categories,
+              suppliers,
+              units,
+              customers,
+              orders,
+              codeRequests
+            })
+          });
+          setSyncStatus("online", "متزامن مع Google Sheets");
+        } else {
+          setSyncStatus("online", "تم الحفظ في Supabase");
+        }
       } catch (err) {
-        setSyncStatus("offline", "تعذر الإرسال للسحابة (محفوظ محلياً)");
+        setSyncStatus("offline", "تعذر الحفظ السحابي");
+        alert(`تعذرت مزامنة البيانات: ${err.message}`);
       }
     }
 
@@ -1673,34 +1766,33 @@
         setSyncStatus("offline", "بدون نت (محفوظ محلياً)");
         return;
       }
-      if (!sheetUrl) {
-        setSyncStatus("online", "محلي");
-        return;
-      }
       try {
-        setSyncStatus("syncing", "جاري جلب البيانات من Google Sheets...");
-        const res = await fetch(sheetUrl + (sheetUrl.includes("?") ? "&" : "?") + "t=" + Date.now());
-        if (!res.ok) throw new Error("HTTP error");
-        const data = await res.json();
-        if (data && typeof data === "object") {
-          if (Array.isArray(data.items) && data.items.length) items = data.items.map(normalizeItem);
-          if (Array.isArray(data.categories) && data.categories.length) categories = data.categories;
-          if (Array.isArray(data.suppliers) && data.suppliers.length) suppliers = data.suppliers;
-          if (Array.isArray(data.units) && data.units.length) units = data.units;
-          if (Array.isArray(data.customers)) customers = data.customers;
-          if (Array.isArray(data.orders)) orders = data.orders;
-          if (Array.isArray(data.codeRequests)) codeRequests = data.codeRequests;
-          saveAllLocal();
-          refreshSelectors();
-          renderItems();
-          updateBadges();
-          if (document.getElementById("codeRequestsModal")?.classList.contains("open")) {
-            renderCodeRequestsList();
+        setSyncStatus("syncing", "جاري جلب البيانات...");
+        await syncSupabaseProducts();
+        if (sheetUrl) {
+          const res = await fetch(sheetUrl + (sheetUrl.includes("?") ? "&" : "?") + "t=" + Date.now());
+          if (!res.ok) throw new Error("تعذر الاتصال بـ Google Sheets.");
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            if (Array.isArray(data.categories) && data.categories.length) categories = data.categories;
+            if (Array.isArray(data.suppliers) && data.suppliers.length) suppliers = data.suppliers;
+            if (Array.isArray(data.units) && data.units.length) units = data.units;
+            if (Array.isArray(data.customers)) customers = data.customers;
+            if (Array.isArray(data.orders)) orders = data.orders;
+            if (Array.isArray(data.codeRequests)) codeRequests = data.codeRequests;
+            saveAllLocal();
+            refreshSelectors();
+            renderItems();
+            updateBadges();
+            if (document.getElementById("codeRequestsModal")?.classList.contains("open")) {
+              renderCodeRequestsList();
+            }
           }
         }
-        setSyncStatus("online", "متزامن مع Google Sheets");
+        setSyncStatus("online", sheetUrl ? "متزامن" : "متزامن مع Supabase");
       } catch (err) {
-        setSyncStatus("online", "متصل (محفوظ محلياً)");
+        setSyncStatus("offline", "تعذر جلب البيانات");
+        console.error("Cloud sync failed:", err);
       }
     }
 
@@ -1711,7 +1803,7 @@
     }
 
     window.addEventListener("online", () => {
-      if (sheetUrl) {
+      if (sheetUrl || (currentSession && currentSession.role === "editor")) {
         saveAllLocal();
         pushToCloud("reconnectSync");
       } else {
@@ -1806,6 +1898,113 @@
       applySessionUI();
     }
 
+    async function supabaseRequest(path, { method = "GET", body, accessToken, headers = {} } = {}) {
+      const requestHeaders = {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${accessToken || SUPABASE_PUBLISHABLE_KEY}`,
+        ...headers
+      };
+      if (body !== undefined) requestHeaders["Content-Type"] = "application/json";
+      const response = await fetch(`${SUPABASE_URL}/${path}`, {
+        method,
+        headers: requestHeaders,
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+      if (response.status === 401 && accessToken && !path.includes("grant_type=refresh_token")) {
+        const savedSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.supabaseSession) || "null");
+        if (savedSession && savedSession.access_token === accessToken && savedSession.refresh_token) {
+          const refreshedSession = await supabaseRequest("auth/v1/token?grant_type=refresh_token", {
+            method: "POST",
+            body: { refresh_token: savedSession.refresh_token }
+          });
+          refreshedSession.expires_at = Math.floor(Date.now() / 1000) + Number(refreshedSession.expires_in || 3600);
+          localStorage.setItem(STORAGE_KEYS.supabaseSession, JSON.stringify(refreshedSession));
+          return supabaseRequest(path, {
+            method,
+            body,
+            accessToken: refreshedSession.access_token,
+            headers
+          });
+        }
+      }
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(detail || `Supabase request failed (${response.status})`);
+      }
+      if (response.status === 204) return null;
+      return response.json();
+    }
+
+    async function getEditorMembership(authSession) {
+      const rows = await supabaseRequest(
+        `rest/v1/editor_users?select=user_id&user_id=eq.${encodeURIComponent(authSession.user.id)}`,
+        { accessToken: authSession.access_token }
+      );
+      return Array.isArray(rows) && rows.length > 0;
+    }
+
+    async function loginEditor() {
+      const email = document.getElementById("editorEmailInput").value.trim();
+      const password = document.getElementById("editorPasswordInput").value;
+      const button = document.getElementById("editorLoginButton");
+      if (!email || !password) {
+        alert("أدخل البريد الإلكتروني وكلمة المرور.");
+        return;
+      }
+      button.disabled = true;
+      try {
+        const authSession = await supabaseRequest("auth/v1/token?grant_type=password", {
+          method: "POST",
+          body: { email, password }
+        });
+        if (!(await getEditorMembership(authSession))) {
+          await supabaseRequest("auth/v1/logout", {
+            method: "POST",
+            accessToken: authSession.access_token
+          });
+          throw new Error("هذا الحساب غير مصرح له بإدارة المتجر.");
+        }
+        authSession.expires_at = Math.floor(Date.now() / 1000) + Number(authSession.expires_in || 3600);
+        localStorage.setItem(STORAGE_KEYS.supabaseSession, JSON.stringify(authSession));
+        currentSession = {
+          role: "editor",
+          name: authSession.user.email || "محرر",
+          tier: "wholesale"
+        };
+        document.getElementById("editorPasswordInput").value = "";
+        applySessionUI();
+        await syncFromCloud();
+      } catch (error) {
+        alert(`تعذر تسجيل دخول المحرر: ${error.message}`);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function restoreEditorSession() {
+      let authSession;
+      try {
+        authSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.supabaseSession) || "null");
+        if (!authSession || !authSession.refresh_token) return;
+        if (Number(authSession.expires_at || 0) <= Math.floor(Date.now() / 1000) + 60) {
+          authSession = await supabaseRequest("auth/v1/token?grant_type=refresh_token", {
+            method: "POST",
+            body: { refresh_token: authSession.refresh_token }
+          });
+          authSession.expires_at = Math.floor(Date.now() / 1000) + Number(authSession.expires_in || 3600);
+        }
+        const user = await supabaseRequest("auth/v1/user", { accessToken: authSession.access_token });
+        authSession.user = user;
+        if (!(await getEditorMembership(authSession))) throw new Error("Editor access is not enabled.");
+        localStorage.setItem(STORAGE_KEYS.supabaseSession, JSON.stringify(authSession));
+        currentSession = { role: "editor", name: user.email || "محرر", tier: "wholesale" };
+        applySessionUI();
+        await syncFromCloud();
+      } catch (error) {
+        localStorage.removeItem(STORAGE_KEYS.supabaseSession);
+      }
+    }
+
     function startGuestShopping() {
       completeLoginSession({
         role: "customer",
@@ -1817,18 +2016,7 @@
 
     function handleFourCharAutoLogin(rawVal) {
       const clean = String(rawVal || "").trim();
-      const upperClean = clean.toUpperCase();
       const statusLine = document.getElementById("codeStatusLine");
-
-      if (clean.toLowerCase() === EDITOR_CODE || upperClean === EDITOR_SHORT_CODE) {
-        completeLoginSession({
-          role: "editor",
-          name: "محرر",
-          code: clean,
-          tier: "wholesale"
-        });
-        return;
-      }
 
       if (/^\d{4}$/.test(clean)) {
         const foundCustomer = customers.find(c => String(c.code || "").trim() === clean);
@@ -1849,13 +2037,27 @@
       }
     }
 
-    function logout() {
+    async function logout() {
+      const authSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.supabaseSession) || "null");
+      if (authSession && authSession.access_token) {
+        try {
+          await supabaseRequest("auth/v1/logout", {
+            method: "POST",
+            accessToken: authSession.access_token
+          });
+        } catch (error) {
+          console.error("Supabase sign-out failed:", error);
+        }
+      }
+      localStorage.removeItem(STORAGE_KEYS.supabaseSession);
       currentSession = null;
       cart = [];
       localStorage.removeItem(STORAGE_KEYS.session);
       closeTopActionDrawer();
       const codeInput = document.getElementById("fourCharCodeInput");
       if (codeInput) codeInput.value = "";
+      const passwordInput = document.getElementById("editorPasswordInput");
+      if (passwordInput) passwordInput.value = "";
       applySessionUI();
     }
 
@@ -2149,8 +2351,21 @@
       renderItems();
     }
 
-    function deleteItem(id) {
+    async function deleteItem(id) {
       if (!confirm("هل تريد حذف هذا الصنف؟")) return;
+      if (currentSession && currentSession.role === "editor") {
+        const authSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.supabaseSession) || "null");
+        try {
+          await supabaseRequest("rest/v1/rpc/delete_editor_product", {
+            method: "POST",
+            accessToken: authSession && authSession.access_token,
+            body: { p_id: id }
+          });
+        } catch (error) {
+          alert(`تعذر حذف الصنف من قاعدة البيانات: ${error.message}`);
+          return;
+        }
+      }
       items = items.filter(it => it.id !== id);
       saveAndSync("deleteItem");
       renderItems();
@@ -2767,13 +2982,16 @@
 
     loadInitialData();
     applySessionUI();
-    if (navigator.onLine) {
-      syncFromCloud();
-    } else {
-      setSyncStatus("offline", "بدون نت (محفوظ محلياً)");
-    }
+    (async () => {
+      await restoreEditorSession();
+      if (navigator.onLine) {
+        await syncFromCloud();
+      } else {
+        setSyncStatus("offline", "بدون نت (محفوظ محلياً)");
+      }
+    })();
     setInterval(() => {
-      if (navigator.onLine && sheetUrl && currentSession && currentSession.role === "editor") {
+      if (navigator.onLine && currentSession && currentSession.role === "editor") {
         syncFromCloud();
       }
     }, 30000);
