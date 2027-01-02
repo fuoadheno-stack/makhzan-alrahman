@@ -1896,6 +1896,9 @@
         localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(currentSession));
       }
       applySessionUI();
+      if (sessionObj.role === "customer") {
+        syncFromCloud();
+      }
     }
 
     async function supabaseRequest(path, { method = "GET", body, accessToken, headers = {} } = {}) {
@@ -1999,7 +2002,6 @@
         localStorage.setItem(STORAGE_KEYS.supabaseSession, JSON.stringify(authSession));
         currentSession = { role: "editor", name: user.email || "محرر", tier: "wholesale" };
         applySessionUI();
-        await syncFromCloud();
       } catch (error) {
         localStorage.removeItem(STORAGE_KEYS.supabaseSession);
       }
@@ -2984,9 +2986,9 @@
     applySessionUI();
     (async () => {
       await restoreEditorSession();
-      if (navigator.onLine) {
+      if (navigator.onLine && currentSession) {
         await syncFromCloud();
-      } else {
+      } else if (!navigator.onLine) {
         setSyncStatus("offline", "بدون نت (محفوظ محلياً)");
       }
     })();
