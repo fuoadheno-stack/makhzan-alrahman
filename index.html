@@ -10,16 +10,17 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --navy: #071124;
-      --navy-2: #0d1d3a;
-      --navy-3: #14294f;
+      --navy-deep: #060f1f;
+      --navy-card: #0c1b36;
+      --navy-elevated: #13284d;
       --gold: #d4af37;
-      --gold-light: #f0d269;
-      --text: #f7f4eb;
-      --muted: #b6c2d8;
-      --danger: #e05252;
-      --success: #28a76b;
-      --border: rgba(212, 175, 55, 0.28);
+      --gold-bright: #f4d775;
+      --text-main: #fbf9f2;
+      --text-sub: #c6d2e7;
+      --border-soft: rgba(212, 175, 55, 0.28);
+      --border-strong: rgba(212, 175, 55, 0.65);
+      --success: #24a166;
+      --danger: #dc4c4c;
     }
 
     * {
@@ -29,265 +30,365 @@
 
     body {
       margin: 0;
-      background: linear-gradient(180deg, var(--navy) 0%, #050c19 100%);
-      color: var(--text);
       min-height: 100vh;
-      padding-bottom: 84px;
+      background:
+        radial-gradient(circle at top right, rgba(212, 175, 55, 0.08), transparent 42%),
+        linear-gradient(180deg, var(--navy-deep) 0%, #040914 100%);
+      color: var(--text-main);
+      padding-bottom: 92px;
+      line-height: 1.5;
     }
 
-    header.app-header {
-      background: rgba(13, 29, 58, 0.95);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
+    /* الهيدر والشعار */
+    .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
+      background: rgba(10, 23, 47, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
 
-    .brand-box {
+    .brand-wrap {
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
     }
 
-    .logo-circle {
-      width: 56px;
-      height: 56px;
+    .logo-badge {
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       border: 2px solid var(--gold);
-      background: radial-gradient(circle at top, #183261, #071124);
-      color: var(--gold-light);
+      background: radial-gradient(circle at 30% 25%, #1c386b, #060f1f 75%);
+      color: var(--gold-bright);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 13px;
-      text-align: center;
-      line-height: 1.1;
+      font-size: 12px;
+      line-height: 1.05;
       cursor: pointer;
       user-select: none;
-      box-shadow: 0 0 14px rgba(212, 175, 55, 0.22);
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.2);
+    }
+
+    .brand-name {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .brand-tagline {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       flex-shrink: 0;
     }
 
-    .brand-title {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--gold-light);
-    }
-
-    .brand-sub {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .container {
-      max-width: 1080px;
+    /* الحاوية والبطاقات */
+    .page-wrap {
+      max-width: 1120px;
       margin: 0 auto;
       padding: 16px;
     }
 
-    .card {
-      background: var(--navy-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+    .panel {
+      background: var(--navy-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
       padding: 16px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .panel-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .panel-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    /* الحقول والأزرار */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border-soft);
+      background: var(--navy-deep);
+      color: var(--text-main);
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
     }
 
     .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 11px;
       border: 1px solid var(--gold);
-      background: var(--gold);
-      color: #081224;
-      font-weight: 700;
-      padding: 9px 14px;
-      border-radius: 10px;
-      cursor: pointer;
+      background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+      color: #071122;
       font-size: 13px;
-      transition: 0.15s ease;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    .btn:hover {
-      background: var(--gold-light);
+    .btn:active {
+      transform: scale(0.98);
     }
 
-    .btn-outline {
-      background: transparent;
-      color: var(--gold-light);
+    .btn-ghost {
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-bright);
+      border-color: var(--border-strong);
     }
 
-    .btn-outline:hover {
-      background: rgba(212, 175, 55, 0.12);
+    .btn-ghost:hover {
+      background: rgba(212, 175, 55, 0.16);
     }
 
     .btn-danger {
       background: var(--danger);
       border-color: var(--danger);
-      color: #fff;
+      color: #ffffff;
     }
 
     .btn-sm {
-      padding: 6px 10px;
+      padding: 7px 11px;
       font-size: 12px;
+      border-radius: 9px;
     }
 
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      background: var(--navy);
-      color: var(--text);
-      font-size: 14px;
-      margin-top: 6px;
-      margin-bottom: 12px;
-    }
-
-    label {
-      font-size: 13px;
-      color: var(--gold-light);
-      font-weight: 700;
-      display: block;
-    }
-
-    .filters-row {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .categories-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-    }
-
-    .cat-pill {
-      background: var(--navy);
-      color: var(--muted);
-      border: 1px solid var(--border);
+    .pill-user {
+      background: var(--navy-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--gold-bright);
+      padding: 5px 10px;
       border-radius: 999px;
-      padding: 6px 14px;
       font-size: 12px;
       font-weight: 700;
-      cursor: pointer;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .cat-pill.active {
+    /* النقطة 3: البحث والأقسام */
+    .filter-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-box {
+      margin-bottom: 0;
+    }
+
+    .categories-scroller {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .cat-btn {
+      background: var(--navy-deep);
+      color: var(--text-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-btn.active {
       background: var(--gold);
-      color: #081224;
+      color: #071122;
       border-color: var(--gold);
     }
 
-    .grid-products {
+    /* النقطة 1: البطاقات والصور والأسعار */
+    .products-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
       gap: 14px;
     }
 
     .product-card {
-      background: var(--navy-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: var(--navy-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 15px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      transition: border-color 0.15s ease, transform 0.15s ease;
     }
 
-    .product-img-wrap {
+    .product-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .product-media {
       position: relative;
-      height: 165px;
-      background: var(--navy);
+      height: 175px;
+      background: var(--navy-deep);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.16);
       cursor: pointer;
     }
 
-    .product-img-wrap img {
+    .product-media img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .img-count-badge {
+    .photo-badge {
       position: absolute;
       bottom: 8px;
       left: 8px;
-      background: rgba(7, 17, 36, 0.85);
-      color: var(--gold-light);
-      border: 1px solid var(--border);
+      background: rgba(6, 15, 31, 0.88);
+      color: var(--gold-bright);
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
       padding: 2px 8px;
       font-size: 11px;
       font-weight: 700;
     }
 
-    .product-body {
-      padding: 12px;
+    .product-content {
+      padding: 12px 13px 10px;
     }
 
     .product-cat {
-      font-size: 11px;
-      color: var(--gold);
+      font-size: 11.5px;
       font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
     }
 
-    .product-name {
-      margin: 4px 0 8px;
+    .product-title {
+      margin: 0 0 10px;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
+      color: var(--text-main);
       line-height: 1.4;
     }
 
-    .product-price-row {
+    .product-pricing {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
-      font-size: 14px;
+      gap: 8px;
+      background: var(--navy-deep);
+      border: 1px solid rgba(212, 175, 55, 0.15);
+      border-radius: 10px;
+      padding: 7px 10px;
     }
 
-    .price-val {
-      color: var(--gold-light);
+    .product-price {
+      font-size: 15px;
       font-weight: 800;
+      color: var(--gold-bright);
     }
 
-    .unit-tag {
-      background: var(--navy-3);
-      color: var(--text);
-      padding: 2px 8px;
-      border-radius: 6px;
+    .product-unit {
       font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
     }
 
-    .cart-bar {
+    .product-footer {
+      padding: 0 13px 13px;
+    }
+
+    /* شريط السلة السفلي */
+    .cart-dock {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--navy-2);
-      border-top: 2px solid var(--gold);
-      padding: 12px 16px;
       z-index: 25;
+      background: rgba(10, 23, 47, 0.97);
+      border-top: 2px solid var(--gold);
+      padding: 11px 16px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .cart-dock-inner {
+      max-width: 1120px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .modal-backdrop {
+    .cart-summary-main {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .cart-summary-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    /* النوافذ المنبثقة */
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(2, 7, 16, 0.82);
       z-index: 50;
+      background: rgba(3, 8, 18, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
@@ -295,58 +396,93 @@
       overflow-y: auto;
     }
 
-    .modal-backdrop.open {
+    .modal-overlay.open {
       display: flex;
     }
 
-    .modal-box {
-      background: var(--navy-2);
-      border: 1px solid var(--gold);
-      border-radius: 16px;
-      padding: 18px;
+    .modal-card {
       width: 100%;
       max-width: 540px;
       max-height: 90vh;
       overflow-y: auto;
+      background: var(--navy-card);
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
     }
 
-    .gallery-main {
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .gallery-stage {
       width: 100%;
-      height: 240px;
+      height: 235px;
       object-fit: cover;
-      border-radius: 10px;
-      background: var(--navy);
+      border-radius: 12px;
+      background: var(--navy-deep);
+      border: 1px solid var(--border-soft);
       margin-bottom: 10px;
     }
 
-    .thumbs-row {
+    .gallery-thumbs {
       display: flex;
       gap: 8px;
       margin-bottom: 12px;
     }
 
-    .thumbs-row img {
+    .gallery-thumbs img {
       width: 68px;
       height: 68px;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 2px solid transparent;
       cursor: pointer;
     }
 
-    .thumbs-row img.active {
+    .gallery-thumbs img.active {
       border-color: var(--gold);
+    }
+
+    /* لوحة الإدارة والجداول */
+    .admin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .admin-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
-    .table-wrap {
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .table-box {
       overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
     }
 
     table {
@@ -356,137 +492,154 @@
     }
 
     th, td {
-      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
-      padding: 8px;
+      padding: 9px 10px;
       text-align: right;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.16);
     }
 
     th {
-      color: var(--gold-light);
-      background: var(--navy);
+      background: var(--navy-elevated);
+      color: var(--gold-bright);
+      font-weight: 800;
+    }
+
+    .alert-box {
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .alert-ok {
+      background: rgba(36, 161, 102, 0.16);
+      border: 1px solid var(--success);
+      color: #96f2c7;
+    }
+
+    .alert-err {
+      background: rgba(220, 76, 76, 0.18);
+      border: 1px solid var(--danger);
+      color: #ffaaaa;
     }
 
     .hidden {
       display: none !important;
     }
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 10px;
-    }
-
-    .status-msg {
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin-bottom: 12px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .status-ok {
-      background: rgba(40, 167, 107, 0.18);
-      border: 1px solid var(--success);
-      color: #8ef0c0;
-    }
-
-    .status-err {
-      background: rgba(224, 82, 82, 0.18);
-      border: 1px solid var(--danger);
-      color: #ff9c9c;
+    @media (max-width: 520px) {
+      .brand-name {
+        font-size: 16px;
+      }
+      .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .product-media {
+        height: 135px;
+      }
+      .product-title {
+        font-size: 13.5px;
+      }
+      .product-price {
+        font-size: 13.5px;
+      }
     }
   </style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand-box">
-      <div id="brandLogo" class="logo-circle" title="AR-Store">AR<br/>Store</div>
-      <div>
-        <h1 class="brand-title">مخزن الرحمن</h1>
-        <p class="brand-sub">نظام سهل للتسوق واختيار الأصناف</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <div id="brandLogo" class="logo-badge" title="AR-Store">AR<br />Store</div>
+        <div>
+          <h1 class="brand-name">مخزن الرحمن</h1>
+          <p class="brand-tagline">عدد، براغي، خردوات، ومستلزمات متكاملة</p>
+        </div>
       </div>
-    </div>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <span id="customerBadge" class="unit-tag hidden"></span>
-      <button id="logoutCustomerBtn" class="btn btn-outline btn-sm hidden" onclick="logoutCustomer()">خروج</button>
+
+      <div class="header-actions">
+        <span id="customerBadge" class="pill-user hidden"></span>
+        <button id="logoutCustomerBtn" class="btn btn-ghost btn-sm hidden" onclick="logoutCustomer()">خروج</button>
+      </div>
     </div>
   </header>
 
-  <main class="container">
-    <div id="globalAlert" class="status-msg hidden"></div>
+  <main class="page-wrap">
+    <div id="globalAlert" class="alert-box hidden"></div>
 
-    <!-- واجهة تسجيل الدخول / تأكيد الرمز للزبون -->
-    <section id="authSection" class="card">
-      <h2 style="margin-top:0; color:var(--gold-light); font-size:17px;">تسجيل الدخول وتأكيد الرمز</h2>
-      <p style="color:var(--muted); font-size:13px; margin-top:0;">
-        أدخل اسمك ورقم هاتفك لطلب رمز التحقق (6 أرقام)، ثم أدخل الرمز لتفعيل جلستك وحفظها على جهازك.
-      </p>
+    <!-- تسجيل الدخول وتأكيد الرمز -->
+    <section id="authSection" class="panel">
+      <h2 class="panel-title">تسجيل الدخول وتأكيد الرمز</h2>
+      <p class="panel-desc">أدخل اسمك ورقم هاتفك لطلب رمز الدخول (6 أرقام)، ثم أدخل الرمز لتفعيل جلستك وحفظها على جهازك.</p>
 
       <div id="stepRequestOtp">
-        <label>الاسم الكامل</label>
+        <label for="otpNameInput">الاسم الكامل</label>
         <input type="text" id="otpNameInput" placeholder="مثال: أحمد المحمد" />
 
-        <label>رقم الهاتف</label>
+        <label for="otpPhoneInput">رقم الهاتف</label>
         <input type="tel" id="otpPhoneInput" placeholder="مثال: 09xxxxxxxx" />
 
         <button class="btn" onclick="requestOtpCode()">طلب رمز الدخول</button>
       </div>
 
       <div id="stepVerifyOtp" class="hidden">
-        <div class="status-msg status-ok" id="otpSentInfo">تم تسجيل طلب الرمز بنجاح. أدخل الرمز المكون من 6 أرقام.</div>
-        <label>رمز التحقق (6 أرقام)</label>
+        <div class="alert-box alert-ok">تم تسجيل طلب الرمز بنجاح. أدخل الرمز المكون من 6 أرقام.</div>
+        <label for="otpCodeInput">رمز التحقق (6 أرقام)</label>
         <input type="text" id="otpCodeInput" maxlength="6" placeholder="123456" />
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn" onclick="verifyOtpCode()">تأكيد الرمز والدخول</button>
-          <button class="btn btn-outline" onclick="resetOtpForm()">تغيير البيانات</button>
+          <button class="btn btn-ghost" onclick="resetOtpForm()">تعديل البيانات</button>
         </div>
       </div>
     </section>
 
-    <!-- واجهة التسوق الداخلية للزبون -->
+    <!-- واجهة التسوق -->
     <section id="shopSection" class="hidden">
-      <div class="card filters-row">
-        <div>
-          <label>بحث عن صنف</label>
-          <input type="search" id="searchInput" placeholder="ابحث باسم الصنف أو القياس (مثال: برغي، خرطوم، 10 مم، صندوق)..." oninput="renderProducts()" />
+      <div class="panel filter-panel">
+        <div class="search-box">
+          <label for="searchInput">بحث سريع في الأصناف</label>
+          <input type="search" id="searchInput" style="margin-bottom:0;" placeholder="ابحث بالاسم أو القياس أو الوحدة (مثال: برغي، خرطوم، صندوق)..." oninput="renderProducts()" />
         </div>
+
         <div>
-          <label>تحديد القسم</label>
-          <div id="categoriesBar" class="categories-bar"></div>
+          <label>الأقسام</label>
+          <div id="categoriesBar" class="categories-scroller"></div>
         </div>
       </div>
 
-      <div id="productsGrid" class="grid-products"></div>
+      <div id="productsGrid" class="products-grid"></div>
     </section>
 
-    <!-- لوحة الإدارة السرية (تفتح بعد 3 نقرات على الشعار + الرمز F070) -->
-    <section id="adminSection" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-        <h2 style="margin:0; color:var(--gold-light); font-size:18px;">لوحة إدارة مخزن الرحمن (F070)</h2>
+    <!-- لوحة الإدارة السرية (3 نقرات على الشعار + الرمز F070) -->
+    <section id="adminSection" class="panel hidden">
+      <div class="admin-head">
+        <h2 class="panel-title" style="margin:0;">لوحة إدارة مخزن الرحمن (F070)</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" onclick="exportBackupToDrive()">نسخ احتياطي / تصدير (CSV + Drive)</button>
-          <button class="btn btn-outline btn-sm" onclick="closeAdminPanel()">إغلاق الإدارة</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportBackupToDrive()">نسخ احتياطي CSV / Drive</button>
+          <button class="btn btn-ghost btn-sm" onclick="closeAdminPanel()">إغلاق الإدارة</button>
         </div>
       </div>
 
       <div class="admin-tabs">
         <button class="btn btn-sm" id="tabEditorBtn" onclick="switchAdminTab('editor')">واجهة المحرر (الأصناف)</button>
-        <button class="btn btn-outline btn-sm" id="tabOtpBtn" onclick="switchAdminTab('otp')">طلبات الرموز (OTP)</button>
-        <button class="btn btn-outline btn-sm" id="tabOrdersBtn" onclick="switchAdminTab('orders')">طلبات الزبائن</button>
+        <button class="btn btn-ghost btn-sm" id="tabOtpBtn" onclick="switchAdminTab('otp')">طلبات الرموز (OTP)</button>
+        <button class="btn btn-ghost btn-sm" id="tabOrdersBtn" onclick="switchAdminTab('orders')">طلبات الزبائن</button>
       </div>
 
-      <!-- تبويب واجهة المحرر -->
+      <!-- تبويب المحرر -->
       <div id="adminTabEditor">
-        <h3 style="margin-top:0; color:var(--gold-light); font-size:15px;" id="editorFormTitle">إضافة صنف جديد</h3>
+        <h3 id="editorFormTitle" class="panel-title" style="font-size:15px; margin-bottom:10px;">إضافة صنف جديد</h3>
         <form onsubmit="saveProduct(event)">
           <input type="hidden" id="editProductId" />
-          <div class="row-2">
+
+          <div class="grid-2">
             <div>
-              <label>اسم الصنف *</label>
+              <label for="prodName">اسم الصنف *</label>
               <input type="text" id="prodName" required placeholder="مثال: برغي جنط 19 مم" />
             </div>
             <div>
-              <label>القسم *</label>
+              <label for="prodCategory">القسم *</label>
               <input type="text" id="prodCategory" list="categorySuggestions" required placeholder="مثال: براغي جنط" />
               <datalist id="categorySuggestions">
                 <option value="براغي"></option>
@@ -501,13 +654,13 @@
             </div>
           </div>
 
-          <div class="row-2">
+          <div class="grid-2">
             <div>
-              <label>السعر *</label>
+              <label for="prodPrice">السعر *</label>
               <input type="number" step="0.001" min="0" id="prodPrice" required placeholder="0.00" />
             </div>
             <div>
-              <label>الوحدة *</label>
+              <label for="prodUnit">الوحدة *</label>
               <input type="text" id="prodUnit" list="unitSuggestions" required placeholder="كغ، غ، متر، دستة، صندوق" />
               <datalist id="unitSuggestions">
                 <option value="كغ"></option>
@@ -519,7 +672,7 @@
               </datalist>
             </div>
             <div>
-              <label>حالة التوفر</label>
+              <label for="prodAvailable">حالة التوفر</label>
               <select id="prodAvailable">
                 <option value="true">متوفر</option>
                 <option value="false">غير متوفر حالياً</option>
@@ -527,31 +680,33 @@
             </div>
           </div>
 
-          <div class="row-2">
+          <div class="grid-2">
             <div>
-              <label>رابط الصورة 1 (الرئيسية)</label>
+              <label for="prodImg1">رابط الصورة 1 (الرئيسية)</label>
               <input type="url" id="prodImg1" placeholder="https://..." />
             </div>
             <div>
-              <label>رابط الصورة 2</label>
+              <label for="prodImg2">رابط الصورة 2</label>
               <input type="url" id="prodImg2" placeholder="https://..." />
             </div>
             <div>
-              <label>رابط الصورة 3</label>
+              <label for="prodImg3">رابط الصورة 3</label>
               <input type="url" id="prodImg3" placeholder="https://..." />
             </div>
           </div>
 
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="submit" class="btn" id="saveProductBtn">حفظ الصنف</button>
-            <button type="button" class="btn btn-outline" onclick="resetEditorForm()">تفريغ الحقول</button>
+            <button type="button" class="btn btn-ghost" onclick="resetEditorForm()">تفريغ الحقول</button>
           </div>
         </form>
 
-        <hr style="border-color:var(--border); margin:18px 0;" />
+        <hr style="border:0; border-top:1px solid var(--border-soft); margin:18px 0;" />
 
-        <h3 style="color:var(--gold-light); font-size:15px;">الأصناف المسجلة (<span id="adminProductsCount">0</span>)</h3>
-        <div class="table-wrap">
+        <h3 class="panel-title" style="font-size:15px; margin-bottom:10px;">
+          الأصناف المسجلة (<span id="adminProductsCount">0</span>)
+        </h3>
+        <div class="table-box">
           <table>
             <thead>
               <tr>
@@ -571,10 +726,10 @@
       <!-- تبويب طلبات الرموز -->
       <div id="adminTabOtp" class="hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 style="margin:0; color:var(--gold-light); font-size:15px;">طلبات رموز الدخول (OTP)</h3>
-          <button class="btn btn-outline btn-sm" onclick="loadOtpRequests()">تحديث</button>
+          <h3 class="panel-title" style="font-size:15px; margin:0;">طلبات رموز الدخول (OTP)</h3>
+          <button class="btn btn-ghost btn-sm" onclick="loadOtpRequests()">تحديث</button>
         </div>
-        <div class="table-wrap">
+        <div class="table-box">
           <table>
             <thead>
               <tr>
@@ -593,10 +748,10 @@
       <!-- تبويب طلبات الزبائن -->
       <div id="adminTabOrders" class="hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 style="margin:0; color:var(--gold-light); font-size:15px;">طلبات الزبائن</h3>
-          <button class="btn btn-outline btn-sm" onclick="loadOrders()">تحديث</button>
+          <h3 class="panel-title" style="font-size:15px; margin:0;">طلبات الزبائن</h3>
+          <button class="btn btn-ghost btn-sm" onclick="loadOrders()">تحديث</button>
         </div>
-        <div class="table-wrap">
+        <div class="table-box">
           <table>
             <thead>
               <tr>
@@ -614,63 +769,64 @@
     </section>
   </main>
 
-  <!-- شريط السلة السفلي للزبون -->
-  <div id="cartBar" class="cart-bar hidden">
-    <div>
-      <div style="font-size:13px; font-weight:700; color:var(--gold-light);">
-        السلة: <span id="cartCount">0</span> أصناف
+  <!-- شريط السلة السفلي -->
+  <div id="cartBar" class="cart-dock hidden">
+    <div class="cart-dock-inner">
+      <div>
+        <div class="cart-summary-main">السلة: <span id="cartCount">0</span> أصناف</div>
+        <div class="cart-summary-sub">الإجمالي: <strong id="cartTotal" style="color:var(--text-main);">0</strong></div>
       </div>
-      <div style="font-size:12px; color:var(--muted);">
-        الإجمالي: <strong id="cartTotal" style="color:var(--text);">0</strong>
-      </div>
+      <button class="btn" onclick="openCartModal()">إتمام الطلب</button>
     </div>
-    <button class="btn" onclick="openCartModal()">إتمام الطلب</button>
   </div>
 
   <!-- نافذة معاينة 3 صور للصنف -->
-  <div id="productModal" class="modal-backdrop" onclick="if(event.target===this) closeProductModal()">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 id="modalProdName" style="margin:0; color:var(--gold-light); font-size:16px;"></h3>
-        <button class="btn btn-outline btn-sm" onclick="closeProductModal()">إغلاق</button>
+  <div id="productModal" class="modal-overlay" onclick="if(event.target===this) closeProductModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalProdName" class="modal-title"></h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeProductModal()">إغلاق</button>
       </div>
-      <img id="modalMainImg" class="gallery-main" src="" alt="" />
-      <div id="modalThumbs" class="thumbs-row"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <span id="modalProdMeta" style="color:var(--muted); font-size:13px;"></span>
-        <span id="modalProdPrice" class="price-val" style="font-size:16px;"></span>
+      <img id="modalMainImg" class="gallery-stage" src="" alt="" />
+      <div id="modalThumbs" class="gallery-thumbs"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+        <span id="modalProdMeta" style="font-size:13px; color:var(--text-sub);"></span>
+        <span id="modalProdPrice" class="product-price"></span>
       </div>
       <button class="btn" style="width:100%;" id="modalAddBtn">إضافة إلى السلة</button>
     </div>
   </div>
 
   <!-- نافذة السلة وإرسال الطلب -->
-  <div id="cartModal" class="modal-backdrop" onclick="if(event.target===this) closeCartModal()">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="margin:0; color:var(--gold-light); font-size:16px;">سلة الطلب</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeCartModal()">إغلاق</button>
+  <div id="cartModal" class="modal-overlay" onclick="if(event.target===this) closeCartModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">سلة الطلب</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeCartModal()">إغلاق</button>
       </div>
       <div id="cartItemsList"></div>
-      <label>ملاحظات إضافية (اختياري)</label>
+      <label for="orderNotesInput" style="margin-top:12px;">ملاحظات إضافية (اختياري)</label>
       <textarea id="orderNotesInput" rows="2" placeholder="أي ملاحظات للتجهيز أو التوصيل..."></textarea>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <strong>الإجمالي النهائي:</strong>
-        <strong id="modalCartTotal" class="price-val">0</strong>
+        <strong id="modalCartTotal" class="product-price">0</strong>
       </div>
       <button class="btn" style="width:100%;" onclick="submitCustomerOrder()">إرسال الطلب</button>
     </div>
   </div>
 
-  <!-- نافذة إدخال رمز الدخول الإداري F070 -->
-  <div id="pinModal" class="modal-backdrop" onclick="if(event.target===this) closePinModal()">
-    <div class="modal-box" style="max-width:360px;">
-      <h3 style="margin-top:0; color:var(--gold-light); font-size:16px;">الدخول الإداري</h3>
-      <label>أدخل الرمز الإداري</label>
+  <!-- نافذة الرمز الإداري F070 -->
+  <div id="pinModal" class="modal-overlay" onclick="if(event.target===this) closePinModal()">
+    <div class="modal-card" style="max-width:360px;">
+      <div class="modal-header">
+        <h3 class="modal-title">الدخول الإداري</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closePinModal()">إغلاق</button>
+      </div>
+      <label for="adminPinInput">أدخل الرمز الإداري</label>
       <input type="password" id="adminPinInput" placeholder="الرمز السري" onkeydown="if(event.key==='Enter') verifyAdminPin()" />
       <div style="display:flex; gap:8px;">
         <button class="btn" style="flex:1;" onclick="verifyAdminPin()">دخول</button>
-        <button class="btn btn-outline" onclick="closePinModal()">إلغاء</button>
+        <button class="btn btn-ghost" onclick="closePinModal()">إلغاء</button>
       </div>
     </div>
   </div>
@@ -692,13 +848,13 @@
     let logoTapTimer = null;
 
     const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260"><rect width="400" height="260" fill="#0d1d3a"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#d4af37" font-family="Arial, sans-serif" font-size="22">AR-Store</text></svg>'
+      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260"><rect width="400" height="260" fill="#0c1b36"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#f4d775" font-family="Arial, sans-serif" font-size="22">AR-Store</text></svg>'
     );
 
     function showAlert(msg, type = "ok") {
       const el = document.getElementById("globalAlert");
       el.textContent = msg;
-      el.className = "status-msg " + (type === "err" ? "status-err" : "status-ok");
+      el.className = "alert-box " + (type === "err" ? "alert-err" : "alert-ok");
       el.classList.remove("hidden");
       setTimeout(() => el.classList.add("hidden"), 4500);
     }
@@ -714,7 +870,6 @@
         .trim();
     }
 
-    // 3 نقرات متتالية على الشعار لفتح نافذة الرمز الإداري F070
     document.getElementById("brandLogo").addEventListener("click", () => {
       logoTapCount += 1;
       clearTimeout(logoTapTimer);
@@ -754,12 +909,11 @@
       document.getElementById("adminTabOtp").classList.toggle("hidden", tab !== "otp");
       document.getElementById("adminTabOrders").classList.toggle("hidden", tab !== "orders");
 
-      document.getElementById("tabEditorBtn").className = tab === "editor" ? "btn btn-sm" : "btn btn-outline btn-sm";
-      document.getElementById("tabOtpBtn").className = tab === "otp" ? "btn btn-sm" : "btn btn-outline btn-sm";
-      document.getElementById("tabOrdersBtn").className = tab === "orders" ? "btn btn-sm" : "btn btn-outline btn-sm";
+      document.getElementById("tabEditorBtn").className = tab === "editor" ? "btn btn-sm" : "btn btn-ghost btn-sm";
+      document.getElementById("tabOtpBtn").className = tab === "otp" ? "btn btn-sm" : "btn btn-ghost btn-sm";
+      document.getElementById("tabOrdersBtn").className = tab === "orders" ? "btn btn-sm" : "btn btn-ghost btn-sm";
     }
 
-    // إدارة جلسة الزبون وحفظها محلياً
     function getCustomerSession() {
       try {
         return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
@@ -875,7 +1029,6 @@
       showAlert("تم تأكيد الرمز بنجاح وحفظ الجلسة.");
     }
 
-    // تحميل وعرض الأصناف
     async function loadProducts() {
       const { data, error } = await sb
         .from("products")
@@ -898,7 +1051,7 @@
       if (!cats.includes(selectedCategory)) selectedCategory = "الكل";
 
       bar.innerHTML = cats.map(cat => `
-        <button type="button" class="cat-pill ${cat === selectedCategory ? "active" : ""}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">
+        <button type="button" class="cat-btn ${cat === selectedCategory ? "active" : ""}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">
           ${cat}
         </button>
       `).join("");
@@ -920,12 +1073,15 @@
 
       const filtered = products.filter(p => {
         const catMatch = selectedCategory === "الكل" || (p.category || "عام").trim() === selectedCategory;
-        const nameMatch = !q || normalizeArabic(p.name).includes(q) || normalizeArabic(p.category).includes(q);
+        const nameMatch = !q
+          || normalizeArabic(p.name).includes(q)
+          || normalizeArabic(p.category).includes(q)
+          || normalizeArabic(p.unit).includes(q);
         return catMatch && nameMatch;
       });
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">لا توجد أصناف مطابقة للبحث أو القسم المحدد.</div>`;
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1; text-align:center; color:var(--text-sub); margin-bottom:0;">لا توجد أصناف مطابقة للبحث أو القسم المحدد.</div>`;
         return;
       }
 
@@ -935,30 +1091,29 @@
         return `
           <div class="product-card">
             <div>
-              <div class="product-img-wrap" onclick="openProductModal('${p.id}')">
+              <div class="product-media" onclick="openProductModal('${p.id}')">
                 <img src="${mainImg}" alt="${p.name}" onerror="this.src='${FALLBACK_IMG}'" />
-                ${imgs.length > 1 ? `<span class="img-count-badge">${imgs.length} صور</span>` : ""}
+                ${imgs.length > 1 ? `<span class="photo-badge">${imgs.length} صور</span>` : ""}
               </div>
-              <div class="product-body">
+              <div class="product-content">
                 <div class="product-cat">${p.category || "عام"}</div>
-                <div class="product-name">${p.name}</div>
-                <div class="product-price-row">
-                  <span class="price-val">${Number(p.price || 0)}</span>
-                  <span class="unit-tag">لكل ${p.unit || "قطعة"}</span>
+                <h3 class="product-title">${p.name}</h3>
+                <div class="product-pricing">
+                  <span class="product-price">${Number(p.price || 0)}</span>
+                  <span class="product-unit">لكل ${p.unit || "قطعة"}</span>
                 </div>
               </div>
             </div>
-            <div style="padding:0 12px 12px;">
+            <div class="product-footer">
               ${p.stock_available !== false
                 ? `<button class="btn" style="width:100%;" onclick="addToCart('${p.id}')">إضافة للطلب</button>`
-                : `<button class="btn btn-outline" style="width:100%; opacity:0.6;" disabled>غير متوفر</button>`}
+                : `<button class="btn btn-ghost" style="width:100%; opacity:0.6;" disabled>غير متوفر</button>`}
             </div>
           </div>
         `;
       }).join("");
     }
 
-    // معاينة 3 صور للصنف
     function openProductModal(id) {
       const p = products.find(x => x.id === id);
       if (!p) return;
@@ -999,7 +1154,6 @@
       document.getElementById("productModal").classList.remove("open");
     }
 
-    // السلة وإرسال الطلب
     function addToCart(productId) {
       const p = products.find(x => x.id === productId);
       if (!p) return;
@@ -1059,19 +1213,19 @@
     function renderCartModalItems() {
       const wrap = document.getElementById("cartItemsList");
       if (!cart.length) {
-        wrap.innerHTML = `<p style="color:var(--muted);">السلة فارغة.</p>`;
+        wrap.innerHTML = `<p style="color:var(--text-sub);">السلة فارغة.</p>`;
         return;
       }
       wrap.innerHTML = cart.map((item, idx) => `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid rgba(212,175,55,0.18);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid rgba(212,175,55,0.16);">
           <div>
             <div style="font-weight:700; font-size:14px;">${item.name}</div>
-            <div style="font-size:12px; color:var(--muted);">${item.price} / ${item.unit} — الفرعي: ${Number(item.subtotal).toFixed(3)}</div>
+            <div style="font-size:12px; color:var(--text-sub);">${item.price} / ${item.unit} — الفرعي: ${Number(item.subtotal).toFixed(3)}</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
-            <button class="btn btn-outline btn-sm" onclick="changeCartQty(${idx}, -1)">-</button>
+            <button class="btn btn-ghost btn-sm" onclick="changeCartQty(${idx}, -1)">-</button>
             <span style="min-width:24px; text-align:center; font-weight:700;">${item.qty}</span>
-            <button class="btn btn-outline btn-sm" onclick="changeCartQty(${idx}, 1)">+</button>
+            <button class="btn btn-ghost btn-sm" onclick="changeCartQty(${idx}, 1)">+</button>
           </div>
         </div>
       `).join("");
@@ -1109,7 +1263,6 @@
       showAlert("تم إرسال طلبك بنجاح.");
     }
 
-    // واجهة المحرر (إضافة / تعديل / حذف الأصناف)
     function resetEditorForm() {
       document.getElementById("editProductId").value = "";
       document.getElementById("editorFormTitle").textContent = "إضافة صنف جديد";
@@ -1194,7 +1347,7 @@
             <td>${Number(p.price || 0)}</td>
             <td>${imgCount}/3</td>
             <td style="white-space:nowrap;">
-              <button class="btn btn-outline btn-sm" onclick="editProduct('${p.id}')">تعديل</button>
+              <button class="btn btn-ghost btn-sm" onclick="editProduct('${p.id}')">تعديل</button>
               <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">حذف</button>
             </td>
           </tr>
@@ -1202,7 +1355,6 @@
       }).join("");
     }
 
-    // إدارة طلبات الرموز
     async function loadOtpRequests() {
       const { data, error } = await sb
         .from("otp_requests")
@@ -1235,7 +1387,6 @@
       showAlert("تم تحديث حالة الرمز إلى: تم الإرسال.");
     }
 
-    // إدارة طلبات الزبائن
     async function loadOrders() {
       const { data, error } = await sb
         .from("orders")
@@ -1260,7 +1411,7 @@
             <td>${itemsText}</td>
             <td><strong>${Number(o.total_amount || 0)}</strong></td>
             <td>
-              <select style="margin:0; padding:4px 8px; width:auto;" onchange="updateOrderStatus('${o.id}', this.value)">
+              <select style="margin:0; padding:5px 8px; width:auto;" onchange="updateOrderStatus('${o.id}', this.value)">
                 <option value="new" ${o.status === "new" ? "selected" : ""}>جديد</option>
                 <option value="preparing" ${o.status === "preparing" ? "selected" : ""}>قيد التجهيز</option>
                 <option value="completed" ${o.status === "completed" ? "selected" : ""}>مكتمل</option>
@@ -1277,7 +1428,6 @@
       showAlert("تم تحديث حالة الطلب.");
     }
 
-    // تصدير نسخة احتياطية CSV للرفع أو النسخ إلى Google Drive
     function exportBackupToDrive() {
       if (!products.length) {
         showAlert("لا توجد أصناف لتصديرها.", "err");
@@ -1300,7 +1450,6 @@
       showAlert("تم تنزيل ملف النسخة الاحتياطية CSV؛ يمكنك رفعه أو نسخه إلى Google Drive.");
     }
 
-    // تهيئة الصفحة عند التحميل
     applyCustomerSession(getCustomerSession());
   </script>
 </body>
