@@ -1212,6 +1212,7 @@
         <label class="field-label" for="editorPasswordInput">كلمة المرور</label>
         <input id="editorPasswordInput" type="password" autocomplete="current-password" />
         <button id="editorLoginButton" type="button" class="primary" style="width:100%;" onclick="loginEditor()">تسجيل دخول المحرر</button>
+        <button type="button" class="outline" style="width:100%;margin-top:8px;" onclick="openPasswordRecovery()">نسيت كلمة المرور؟</button>
       </div>
 
       <div id="fourCharCodeBox" class="list-row" style="border-color:var(--accent);padding:12px;margin-bottom:14px;">
@@ -1497,9 +1498,34 @@
     </div>
   </div>
 
+  <div id="passwordRecoveryModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">استعادة كلمة المرور</h3>
+        <button type="button" class="outline small-btn" onclick="closeModal('passwordRecoveryModal')">إغلاق</button>
+      </div>
+      <label class="field-label" for="recoveryEmailInput">البريد الإلكتروني للمحرر</label>
+      <input id="recoveryEmailInput" type="email" autocomplete="email" dir="ltr" placeholder="editor@example.com" />
+      <button type="button" class="primary" style="width:100%;" onclick="sendPasswordRecovery()">إرسال رابط إعادة التعيين</button>
+    </div>
+  </div>
+
+  <div id="passwordResetModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">تعيين كلمة مرور جديدة</h3>
+      </div>
+      <label class="field-label" for="newPasswordInput">كلمة المرور الجديدة</label>
+      <input id="newPasswordInput" type="password" autocomplete="new-password" />
+      <label class="field-label" for="confirmPasswordInput">تأكيد كلمة المرور</label>
+      <input id="confirmPasswordInput" type="password" autocomplete="new-password" />
+      <button type="button" class="primary" style="width:100%;" onclick="resetEditorPassword()">حفظ كلمة المرور الجديدة</button>
+    </div>
+  </div>
+
   <script>
-    const APP_VERSION = "2.7";
-    const APP_UPDATED_AT = "2027-01-01";
+    const APP_VERSION = "2.8";
+    const APP_UPDATED_AT = "2027-01-02";
     const DEFAULT_WHATSAPP = "963936998370";
     const STORAGE_KEYS = {
       items: "makhzan_items_v1",
@@ -1981,6 +2007,74 @@
         alert(`تعذر تسجيل دخول المحرر: ${error.message}`);
       } finally {
         button.disabled = false;
+      }
+    }
+
+    function openPasswordRecovery() {
+      const emailInput = document.getElementById("recoveryEmailInput");
+      emailInput.value = document.getElementById("editorEmailInput").value.trim();
+      openModal("passwordRecoveryModal");
+      emailInput.focus();
+    }
+
+    async function sendPasswordRecovery() {
+      const email = document.getElementById("recoveryEmailInput").value.trim();
+      if (!email) {
+        alert("أدخل البريد الإلكتروني للمحرر.");
+        return;
+      }
+      try {
+        await supabaseRequest("auth/v1/recover", {
+          method: "POST",
+          body: {
+            email,
+            redirect_to: window.location.origin + window.location.pathname
+          }
+        });
+        closeModal("passwordRecoveryModal");
+        alert("تم إرسال رابط إعادة التعيين إلى بريدك الإلكتروني. افتح الرابط لتعيين كلمة مرور جديدة.");
+      } catch (error) {
+        alert(`تعذر إرسال رابط الاستعادة: ${error.message}`);
+      }
+    }
+
+    async function resetEditorPassword() {
+      const password = document.getElementById("newPasswordInput").value;
+      const confirmation = document.getElementById("confirmPasswordInput").value;
+      if (password.length < 6) {
+        alert("يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.");
+        return;
+      }
+      if (password !== confirmation) {
+        alert("كلمتا المرور غير متطابقتين.");
+        return;
+      }
+      const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const accessToken = params.get("access_token");
+      if (!accessToken) {
+        alert("رابط إعادة التعيين غير صالح أو انتهت صلاحيته.");
+        return;
+      }
+      try {
+        await supabaseRequest("auth/v1/user", {
+          method: "PUT",
+          accessToken,
+          body: { password }
+        });
+        document.getElementById("newPasswordInput").value = "";
+        document.getElementById("confirmPasswordInput").value = "";
+        closeModal("passwordResetModal");
+        window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+        alert("تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.");
+      } catch (error) {
+        alert(`تعذر تعيين كلمة المرور: ${error.message}`);
+      }
+    }
+
+    function handlePasswordRecoveryLink() {
+      const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      if (params.get("type") === "recovery" && params.get("access_token")) {
+        openModal("passwordResetModal");
       }
     }
 
@@ -2984,6 +3078,8 @@
 
     loadInitialData();
     applySessionUI();
+    handlePasswordRecoveryLink();
+    window.addEventListener("hashchange", handlePasswordRecoveryLink);
     (async () => {
       await restoreEditorSession();
       if (navigator.onLine && currentSession) {
